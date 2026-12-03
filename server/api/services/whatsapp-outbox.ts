@@ -17,7 +17,7 @@ export async function processEnquiryWhatsAppJobs(enquiryId?: string) {
   if (error) throw error;
 
   const jobs = (data ?? []) as WhatsAppJob[];
-  const token = process.env.WHATSAPP_API_TOKEN?.trim();
+  const token = process.env.WHATSAPP_API_TOKEN?.trim() || process.env.WHATSAPP_API_KEY?.trim();
   // Cold gateway sessions can take around 40 seconds to connect and send.
   const client = token
     ? new WhatsAppApiClient({ token, useTokenInstance: true, requestTimeoutMs: 75_000 })
@@ -25,9 +25,8 @@ export async function processEnquiryWhatsAppJobs(enquiryId?: string) {
   const outcomes = await Promise.allSettled(jobs.map(async (job) => {
     const idempotencyKey = `enquiry-${job.enquiry_id}-${job.recipient}`;
     const result = await client?.sendMessage(job.payload, idempotencyKey, 0);
-    const status = result?.success === true
-      ? "accepted"
-      : result?.error === "SESSION_DISCONNECTED" ? "disconnected" : "pending";
+    // Only acceptance releases the stored payload. A disconnected session can recover.
+    const status = result?.success === true ? "accepted" : "pending";
     const rawError = result?.error ?? (client ? "UNCONFIRMED" : "TOKEN_NOT_CONFIGURED");
     const errorCode = /^[A-Z0-9_-]{1,80}$/.test(rawError) ? rawError : "GATEWAY_ERROR";
     const { data: updated, error: finishError } = await admin.rpc("finish_enquiry_whatsapp_job", {

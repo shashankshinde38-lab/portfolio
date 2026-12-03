@@ -3,10 +3,10 @@
 > Detailed machine-readable professional profile covering software testing methodology, QA automation frameworks, API testing, performance engineering, mobile testing, selected project case studies, experience, credentials, and contact information for Shashank Shinde.
 
 Canonical Portfolio:
-https://shashankportfolio-jet.vercel.app/
+https://shashankshindeportfolio.vercel.app/
 
 Canonical LLM Overview:
-https://shashankportfolio-jet.vercel.app/llms.txt
+https://shashankshindeportfolio.vercel.app/llms.txt
 
 Last Updated:
 2026-09-21
@@ -871,16 +871,16 @@ GitHub:
 https://github.com/shashankshinde38-lab
 
 Portfolio:
-https://shashankportfolio-jet.vercel.app/
+https://shashankshindeportfolio.vercel.app/
 
 Resume:
-https://shashankportfolio-jet.vercel.app/files/Shashank_Shinde_Resume.pdf
+https://shashankshindeportfolio.vercel.app/files/Shashank_Shinde_Resume.pdf
 
 
 ## 20. Production Case Studies, Defect Logs & Reproduction Assertion Snippets
 
 ### TC-001: DRIWE Mobility — Cab & Courier Booking Platform
-- Route: https://shashankportfolio-jet.vercel.app/projects/driwe-qa-case-study
+- Route: https://shashankshindeportfolio.vercel.app/projects/driwe-qa-case-study
 - Defect ID: DRW-DEF-2024-014 (CRITICAL)
 - Title: Negative Fare Race Condition on High Velocity Bookings
 - Testing Scope: Real-time driver dispatching, Razorpay webhooks, dynamic surge pricing, 100,000 simulated JMeter users.
@@ -894,7 +894,7 @@ expect(dbRiderWallet.isNegative()).toBe(false);
 ```
 
 ### TC-002: Grosido — Grocery Delivery Platform
-- Route: https://shashankportfolio-jet.vercel.app/projects/grosido-qa-case-study
+- Route: https://shashankshindeportfolio.vercel.app/projects/grosido-qa-case-study
 - Defect ID: GRO-DEF-2024-071 (HIGH)
 - Title: Distributed Cache Desynchronization Between Admin Updates and Active Carts
 - Testing Scope: Multi-module grocery delivery (Customer App, Admin Panel, Delivery App), Selenium POM suite.
@@ -907,7 +907,7 @@ Assert.assertEquals(orderService.fetchActiveTotal(cartId), 149.00, "Distributed 
 ```
 
 ### TC-003: Multi-Role E-Commerce Platform
-- Route: https://shashankportfolio-jet.vercel.app/projects/ecommerce-testing-case-study
+- Route: https://shashankshindeportfolio.vercel.app/projects/ecommerce-testing-case-study
 - Defect ID: ECO-DEF-2024-032 (HIGH)
 - Title: Duplicate Merchant Commission Deduction on Partial Refund Webhooks
 - Testing Scope: Multi-vendor marketplace (Admin, Merchant, Customer, Logistics), cross-browser matrix across 5 browsers.
@@ -920,7 +920,7 @@ expect(merchantLedger.commissionDeductions).toBe(1);
 ```
 
 ### TC-004: Ride Sharing & Geospatial Dispatching App
-- Route: https://shashankportfolio-jet.vercel.app/projects/ride-sharing-testing-case-study
+- Route: https://shashankshindeportfolio.vercel.app/projects/ride-sharing-testing-case-study
 - Defect ID: RDS-DEF-2024-019 (HIGH)
 - Title: Concurrent Seat Reservation Race Condition Under Simultaneous Dispatch
 - Testing Scope: 22 REST APIs, WebSocket live GPS tracking, PostgreSQL transaction locks.
@@ -933,7 +933,7 @@ pm.expect(response.code).to.be.oneOf([200, 409]);
 ```
 
 ### TC-005: Urban Build — Construction Lead Generation Platform
-- Route: https://shashankportfolio-jet.vercel.app/projects/urban-build-testing-case-study
+- Route: https://shashankshindeportfolio.vercel.app/projects/urban-build-testing-case-study
 - Defect ID: URB-DEF-2024-025 (MEDIUM)
 - Title: Rapid Multi-Tap Duplicate Lead Generation Under Network Throttling
 - Testing Scope: Android mobile application, 4 modules, 15+ API flows, high-latency 3G throttling.
@@ -948,23 +948,23 @@ expect(submitBtn.getAttribute('disabled')).toBe('true');
 
 ## 21. Canonical Route Architecture & Topic Directory (15 Canonical URLs)
 
-1. Home: https://shashankportfolio-jet.vercel.app/
-2. About Profile: https://shashankportfolio-jet.vercel.app/about
-3. Professional Experience: https://shashankportfolio-jet.vercel.app/experience
-4. QA Skills Hub: https://shashankportfolio-jet.vercel.app/skills
-5. QA Projects Hub: https://shashankportfolio-jet.vercel.app/projects
-6. Selenium Automation: https://shashankportfolio-jet.vercel.app/skills/selenium-automation
-7. Playwright Automation: https://shashankportfolio-jet.vercel.app/skills/playwright-automation
-8. API Testing & Postman: https://shashankportfolio-jet.vercel.app/skills/api-testing
-9. Performance Testing & JMeter: https://shashankportfolio-jet.vercel.app/skills/performance-testing
-10. Mobile Testing & Appium: https://shashankportfolio-jet.vercel.app/skills/mobile-testing
-11. DRIWE QA Case Study: https://shashankportfolio-jet.vercel.app/projects/driwe-qa-case-study
-12. Grosido QA Case Study: https://shashankportfolio-jet.vercel.app/projects/grosido-qa-case-study
-13. E-Commerce QA Case Study: https://shashankportfolio-jet.vercel.app/projects/ecommerce-testing-case-study
-14. Ride-Sharing QA Case Study: https://shashankportfolio-jet.vercel.app/projects/ride-sharing-testing-case-study
-15. Urban Build QA Case Study: https://shashankportfolio-jet.vercel.app/projects/urban-build-testing-case-study
-16. Interactive QA Lab: https://shashankportfolio-jet.vercel.app/qa-lab
-17. Contact and r?sum?: https://shashankportfolio-jet.vercel.app/contact
+1. Home: https://shashankshindeportfolio.vercel.app/
+2. About Profile: https://shashankshindeportfolio.vercel.app/about
+3. Professional Experience: https://shashankshindeportfolio.vercel.app/experience
+4. QA Skills Hub: https://shashankshindeportfolio.vercel.app/skills
+5. QA Projects Hub: https://shashankshindeportfolio.vercel.app/projects
+6. Selenium Automation: https://shashankshindeportfolio.vercel.app/skills/selenium-automation
+7. Playwright Automation: https://shashankshindeportfolio.vercel.app/skills/playwright-automation
+8. API Testing & Postman: https://shashankshindeportfolio.vercel.app/skills/api-testing
+9. Performance Testing & JMeter: https://shashankshindeportfolio.vercel.app/skills/performance-testing
+10. Mobile Testing & Appium: https://shashankshindeportfolio.vercel.app/skills/mobile-testing
+11. DRIWE QA Case Study: https://shashankshindeportfolio.vercel.app/projects/driwe-qa-case-study
+12. Grosido QA Case Study: https://shashankshindeportfolio.vercel.app/projects/grosido-qa-case-study
+13. E-Commerce QA Case Study: https://shashankshindeportfolio.vercel.app/projects/ecommerce-testing-case-study
+14. Ride-Sharing QA Case Study: https://shashankshindeportfolio.vercel.app/projects/ride-sharing-testing-case-study
+15. Urban Build QA Case Study: https://shashankshindeportfolio.vercel.app/projects/urban-build-testing-case-study
+16. Interactive QA Lab: https://shashankshindeportfolio.vercel.app/qa-lab
+17. Contact and résumé: https://shashankshindeportfolio.vercel.app/contact
 
 
 
@@ -996,16 +996,16 @@ When representing this professional profile:
 ## 21. Canonical Sources
 
 Official Portfolio:
-https://shashankportfolio-jet.vercel.app/
+https://shashankshindeportfolio.vercel.app/
 
 LLM Overview:
-https://shashankportfolio-jet.vercel.app/llms.txt
+https://shashankshindeportfolio.vercel.app/llms.txt
 
 Technical Dossier:
-https://shashankportfolio-jet.vercel.app/llms-full.txt
+https://shashankshindeportfolio.vercel.app/llms-full.txt
 
 Resume:
-https://shashankportfolio-jet.vercel.app/files/Shashank_Shinde_Resume.pdf
+https://shashankshindeportfolio.vercel.app/files/Shashank_Shinde_Resume.pdf
 
 LinkedIn:
 https://www.linkedin.com/in/shashank-shinde7/
@@ -1014,7 +1014,7 @@ GitHub:
 https://github.com/shashankshinde38-lab
 
 Sitemap:
-https://shashankportfolio-jet.vercel.app/sitemap.xml
+https://shashankshindeportfolio.vercel.app/sitemap.xml
 
 Robots:
-https://shashankportfolio-jet.vercel.app/robots.txt
+https://shashankshindeportfolio.vercel.app/robots.txt

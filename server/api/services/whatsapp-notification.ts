@@ -59,7 +59,7 @@ function formatAdminMessage(params: EnquiryNotificationParams): string {
     ...(params.imageUrl ? ["", `🖼️ *Attachment:* ${params.imageUrl}`] : []),
     "━━━━━━━━━━━━━━━━━━━",
     `⏰ *Received:* ${timestamp}`,
-    "📂 *Admin Portal:* https://shashankportfolio-jet.vercel.app/admin/enquiries",
+    "📂 *Admin Portal:* https://shashankshindeportfolio.vercel.app/admin/enquiries",
   ].join("\n");
 }
 
@@ -75,7 +75,7 @@ function formatSenderMessage(params: EnquiryNotificationParams): string {
     "",
     "Best regards,",
     "*Shashank Shinde*",
-    "🌐 https://shashankportfolio-jet.vercel.app",
+    "🌐 https://shashankshindeportfolio.vercel.app",
   ].join("\n");
 }
 

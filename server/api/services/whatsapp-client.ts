@@ -1,6 +1,7 @@
 import "server-only";
 
 import crypto from "node:crypto";
+import { normalizeWhatsAppPhone } from "../../../shared/whatsapp-phone";
 
 export interface SendMessagePayload {
   to: string;
@@ -335,18 +336,7 @@ export class WhatsAppApiClient {
    * e.g., "8080852689" (10-digit Indian) -> "918080852689"
    */
   public static normalizePhone(phone: string, defaultCountryPrefix = "91"): string {
-    const cleaned = phone.replace(/[^\d]/g, "");
-    if (!cleaned) return "";
-
-    // 10 digits assumed local (default to Indian prefix 91 if matching)
-    if (cleaned.length === 10) {
-      return `${defaultCountryPrefix}${cleaned}`;
-    }
-    // 11 digits starting with 0
-    if (cleaned.length === 11 && cleaned.startsWith("0")) {
-      return `${defaultCountryPrefix}${cleaned.slice(1)}`;
-    }
-    return cleaned;
+    return normalizeWhatsAppPhone(phone, defaultCountryPrefix);
   }
 
   /**

@@ -6,7 +6,9 @@ import ts from "typescript";
 
 async function loadClient() {
   const source = await readFile(new URL("../server/api/services/whatsapp-client.ts", import.meta.url), "utf8");
-  const { outputText } = ts.transpileModule(source.replace(/^import "server-only";/m, ""), {
+  const phones = await readFile(new URL("../shared/whatsapp-phone.ts", import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(source.replace(/^import "server-only";/m, "")
+    .replace(/^import \{ normalizeWhatsAppPhone \}.*$/m, phones), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
@@ -52,19 +54,17 @@ test("WHATSAPP_API_TOKEN is private and never exposed to client bundles", async 
 });
 
 test("Phone normalization handles domestic, international, and prefixed numbers", async () => {
-  // Test normalization logic
-  const normalize = (phone, defaultPrefix = "91") => {
-    const cleaned = phone.replace(/[^\d]/g, "");
-    if (!cleaned) return "";
-    if (cleaned.length === 10) return `${defaultPrefix}${cleaned}`;
-    if (cleaned.length === 11 && cleaned.startsWith("0")) return `${defaultPrefix}${cleaned.slice(1)}`;
-    return cleaned;
-  };
+  const { WhatsAppApiClient } = await loadClient();
+  const normalize = WhatsAppApiClient.normalizePhone;
 
   assert.equal(normalize("+91 80808 52689"), "918080852689");
   assert.equal(normalize("8080852689"), "918080852689");
   assert.equal(normalize("08080852689"), "918080852689");
   assert.equal(normalize("14155552671"), "14155552671");
+  assert.equal(normalize("0044 7700 900123"), "447700900123");
+  assert.equal(normalize("+45 12 34 56 78"), "4512345678");
+  assert.equal(normalize("91+8080852689"), "");
+  assert.equal(normalize("1234"), "");
 });
 
 test("WhatsApp API client sends a single Bearer authentication header", async () => {

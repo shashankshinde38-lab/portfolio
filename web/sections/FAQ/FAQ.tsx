@@ -142,7 +142,7 @@ const FAQ_ITEMS: FaqItem[] = [
     directAnswer:
       "Shashank Shinde has tested 5 major production platforms covering on-demand mobility, online grocery delivery, multi-role e-commerce marketplaces, ride sharing, and lead generation.",
     detail:
-      "His verified case studies include DRIWE (100k-user JMeter load simulation), Grosido (Selenium POM regression cutting cycle time by ~40%), E-Commerce (cross-browser webhook idempotency), Ride Sharing (concurrency seat race condition), and Urban Build (mobile form debounce verification).",
+      "The DRIWE case study covers JMeter load testing. Grosido covers checkout regression with Selenium. The other three follow duplicate refund events, simultaneous seat bookings, and repeated submissions on an Android lead form.",
     tags: [
       "DRIWE",
       "Grosido",
@@ -177,7 +177,7 @@ const FAQ_ITEMS: FaqItem[] = [
     directAnswer:
       "Shashank Shinde can be reached directly via email at shashankshinde38@gmail.com, telephone at +91 80808 52689, or through LinkedIn at linkedin.com/in/shashank-shinde7.",
     detail:
-      "Based in Pune, Maharashtra, India, he is available for Software Test Engineer, QA Automation Engineer, and SDET opportunities, typically responds within 24 hours, and offers a verified downloadable PDF resume on his portfolio.",
+      "The contact page includes his downloadable résumé and an enquiry form for QA roles and freelance projects. Add a WhatsApp number with your country code if you want a confirmation there.",
     tags: [
       "Email",
       "Phone",
@@ -199,7 +199,7 @@ export default function FAQ() {
         <header className="faq-section-heading">
           <p className="faq-eyebrow">Questions &amp; answers</p>
           <h2 id="faq-heading">
-            Clear answers. <em>High-trust engineering.</em>
+            Shashank’s testing work and <em>experience</em>
           </h2>
         </header>
 

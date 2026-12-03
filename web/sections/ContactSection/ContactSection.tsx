@@ -30,6 +30,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { trackEvent } from "@/web/utils/analytics";
+import { normalizeWhatsAppPhone } from "../../../shared/whatsapp-phone";
 
 import "./ContactSection.css";
 
@@ -95,9 +96,9 @@ const validateField = (name: string, value: string): string => {
     case "mobile":
       if (
         value.trim() &&
-        !/^[+]?[\d\s().-]{7,20}$/.test(value.trim())
+        !normalizeWhatsAppPhone(value)
       ) {
-        return "Please enter a valid phone number (e.g. +91 80808 52689 or +1 555-0199)";
+        return "Enter a 10-digit Indian number or include your international country code.";
       }
 
       return "";

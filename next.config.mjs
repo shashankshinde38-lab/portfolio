@@ -24,6 +24,13 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        // Existing Supabase installations POST their retry jobs to the previous host.
+        source: "/:path((?!api/internal/whatsapp-retries$).*)",
+        has: [{ type: "host", value: "shashankportfolio-jet\\.vercel\\.app" }],
+        destination: "https://shashankshindeportfolio.vercel.app/:path",
+        permanent: true,
+      },
+      {
         source: "/home",
         destination: "/",
         permanent: true,

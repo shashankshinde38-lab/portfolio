@@ -19,7 +19,7 @@ const allowedOrigins = [
   "http://127.0.0.1:8080",
   "http://localhost:3000",
   "http://localhost:5173",
-  "https://shashankportfolio-jet.vercel.app",
+  "https://shashankshindeportfolio.vercel.app",
   ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map((s) => s.trim()) : []),
 ];
 

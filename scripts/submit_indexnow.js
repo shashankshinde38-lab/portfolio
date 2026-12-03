@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 
-const origin = "https://shashankportfolio-jet.vercel.app";
+const origin = "https://shashankshindeportfolio.vercel.app";
 const host = new URL(origin).hostname;
 const key = "91285c30ae1a43bdada96ae3b552634f";
 const keyLocation = `${origin}/${key}.txt`;

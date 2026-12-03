@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeWhatsAppPhone } from "../../../shared/whatsapp-phone";
 
 export const enquiryStatuses = ["new", "read", "resolved"] as const;
 export type EnquiryStatus = (typeof enquiryStatuses)[number];
@@ -12,8 +13,7 @@ export const enquiryCreateSchema = z.object({
     .max(30, "Mobile number is too long")
     .optional()
     .or(z.literal(""))
-    .refine((v) => !v || /^[\d\s()+-]+$/.test(v), "Please enter a valid mobile number")
-    .refine((v) => !v || (v.replace(/\D/g, "").length >= 7 && v.replace(/\D/g, "").length <= 15), "Mobile number must contain between 7 and 15 digits"),
+    .refine((v) => !v || !!normalizeWhatsAppPhone(v), "Enter a 10-digit Indian number or include your international country code."),
   message: z.string().trim().min(1, "Message is required").max(1000, "Message cannot exceed 1000 characters"),
   reason: z.string().trim().max(100).optional(),
   website: z.string().trim().max(0).optional(),

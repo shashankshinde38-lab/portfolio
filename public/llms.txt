@@ -9,27 +9,27 @@
 - Location: Pune, Maharashtra, India
 - Current Organization: Profcyma Solutions Pvt. Ltd., Pune, India
 - Availability: Open to Software Test Engineer, QA Automation Engineer, and SDET opportunities
-- Official Portfolio: https://shashankportfolio-jet.vercel.app/
-- Full Technical Dossier: https://shashankportfolio-jet.vercel.app/llms-full.txt
+- Official Portfolio: https://shashankshindeportfolio.vercel.app/
+- Full Technical Dossier: https://shashankshindeportfolio.vercel.app/llms-full.txt
 
 ## Selected canonical routes
-- Homepage: https://shashankportfolio-jet.vercel.app/
-- About Profile: https://shashankportfolio-jet.vercel.app/about
-- Professional Experience: https://shashankportfolio-jet.vercel.app/experience
-- QA Skills Hub: https://shashankportfolio-jet.vercel.app/skills
-- QA Projects Hub: https://shashankportfolio-jet.vercel.app/projects
-- Interactive QA Lab: https://shashankportfolio-jet.vercel.app/qa-lab
-- Contact and r?sum?: https://shashankportfolio-jet.vercel.app/contact
-- Selenium Automation: https://shashankportfolio-jet.vercel.app/skills/selenium-automation
-- Playwright Automation: https://shashankportfolio-jet.vercel.app/skills/playwright-automation
-- API Testing & Postman: https://shashankportfolio-jet.vercel.app/skills/api-testing
-- Performance Testing & JMeter: https://shashankportfolio-jet.vercel.app/skills/performance-testing
-- Mobile Testing & Appium: https://shashankportfolio-jet.vercel.app/skills/mobile-testing
-- DRIWE QA Case Study: https://shashankportfolio-jet.vercel.app/projects/driwe-qa-case-study
-- Grosido QA Case Study: https://shashankportfolio-jet.vercel.app/projects/grosido-qa-case-study
-- E-Commerce QA Case Study: https://shashankportfolio-jet.vercel.app/projects/ecommerce-testing-case-study
-- Ride-Sharing QA Case Study: https://shashankportfolio-jet.vercel.app/projects/ride-sharing-testing-case-study
-- Urban Build QA Case Study: https://shashankportfolio-jet.vercel.app/projects/urban-build-testing-case-study
+- Homepage: https://shashankshindeportfolio.vercel.app/
+- About Profile: https://shashankshindeportfolio.vercel.app/about
+- Professional Experience: https://shashankshindeportfolio.vercel.app/experience
+- QA Skills Hub: https://shashankshindeportfolio.vercel.app/skills
+- QA Projects Hub: https://shashankshindeportfolio.vercel.app/projects
+- Interactive QA Lab: https://shashankshindeportfolio.vercel.app/qa-lab
+- Contact and résumé: https://shashankshindeportfolio.vercel.app/contact
+- Selenium Automation: https://shashankshindeportfolio.vercel.app/skills/selenium-automation
+- Playwright Automation: https://shashankshindeportfolio.vercel.app/skills/playwright-automation
+- API Testing & Postman: https://shashankshindeportfolio.vercel.app/skills/api-testing
+- Performance Testing & JMeter: https://shashankshindeportfolio.vercel.app/skills/performance-testing
+- Mobile Testing & Appium: https://shashankshindeportfolio.vercel.app/skills/mobile-testing
+- DRIWE QA Case Study: https://shashankshindeportfolio.vercel.app/projects/driwe-qa-case-study
+- Grosido QA Case Study: https://shashankshindeportfolio.vercel.app/projects/grosido-qa-case-study
+- E-Commerce QA Case Study: https://shashankshindeportfolio.vercel.app/projects/ecommerce-testing-case-study
+- Ride-Sharing QA Case Study: https://shashankshindeportfolio.vercel.app/projects/ride-sharing-testing-case-study
+- Urban Build QA Case Study: https://shashankshindeportfolio.vercel.app/projects/urban-build-testing-case-study
 
 ## Core Testing Capabilities & Toolkit
 
@@ -118,5 +118,5 @@
 - Phone: +91 80808 52689
 - LinkedIn: https://www.linkedin.com/in/shashank-shinde7/
 - GitHub: https://github.com/shashankshinde38-lab
-- Downloadable Resume: https://shashankportfolio-jet.vercel.app/files/Shashank_Shinde_Resume.pdf
+- Downloadable Resume: https://shashankshindeportfolio.vercel.app/files/Shashank_Shinde_Resume.pdf
 - Response Time: Typically within 24 hours

@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 
-const BASE_URL = "https://shashankportfolio-jet.vercel.app";
+const BASE_URL = "https://shashankshindeportfolio.vercel.app";
 
 const VIEWPORTS = [
   { name: "Mobile Small (iPhone SE gen 1)", width: 320, height: 568 },

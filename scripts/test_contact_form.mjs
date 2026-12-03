@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 
-const BASE_URL = "https://shashankportfolio-jet.vercel.app";
+const BASE_URL = "https://shashankshindeportfolio.vercel.app";
 
 async function testContactForm() {
   console.log("===============================================================");

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const siteName = "Shashank Shinde Portfolio";
-export const siteOrigin = "https://shashankportfolio-jet.vercel.app";
+export const siteOrigin = "https://shashankshindeportfolio.vercel.app";
 export const siteUrl = `${siteOrigin}/`;
 export const brandImagePath = "/android-chrome-512x512.png";
 export const faviconPath = "/android-chrome-192x192.png";
@@ -18,7 +18,7 @@ type PageDetails = {
 export const pages = {
   "/": {
     title: "Shashank Shinde | QA Automation Engineer & Software Testing Portfolio",
-    description: "Explore Shashank Shinde's professional QA and software testing portfolio, featuring Playwright, Selenium, automation testing, manual testing, API testing, mobile testing and performance testing.",
+    description: "Shashank Shinde is a QA automation engineer in Pune. Explore five software testing case studies covering checkout regression, API defects, and mobile app testing.",
   },
   "/about": {
     title: "About Shashank Shinde, QA Engineer in Pune",

@@ -1,6 +1,6 @@
 import fs from "fs";
 
-const BASE_URL = "https://shashankportfolio-jet.vercel.app";
+const BASE_URL = "https://shashankshindeportfolio.vercel.app";
 
 const ROUTES = [
   { path: "/", type: "Root / Overview", name: "Homepage" },

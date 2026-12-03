@@ -106,7 +106,7 @@ export default function ProjectsIndexPage() {
                   </div>
 
                   <Link href={dedicatedUrl} className="inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta hover:underline">
-                    <span>Read Full QA Case Study</span>
+                    <span>Read the {proj.name} case study</span>
                     <ArrowUpRight size={14} />
                   </Link>
                 </div>

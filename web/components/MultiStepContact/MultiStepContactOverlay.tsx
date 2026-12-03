@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useDialogFocus } from "@/web/hooks/useDialogFocus";
 import { trackEvent } from "@/web/utils/analytics";
+import { normalizeWhatsAppPhone } from "../../../shared/whatsapp-phone";
 import "./MultiStepContactOverlay.css";
 
 interface MultiStepContactOverlayProps {
@@ -151,9 +152,8 @@ export default function MultiStepContactOverlay({
         setErrorMsg("Please enter a valid email address.");
         return false;
       }
-      const cleanMobile = mobile.replace(/\D/g, "");
-      if (cleanMobile && cleanMobile.length !== 10) {
-        setErrorMsg("Please enter a valid 10-digit mobile number.");
+      if (mobile.trim() && !normalizeWhatsAppPhone(mobile)) {
+        setErrorMsg("Enter a 10-digit Indian number or include your international country code.");
         return false;
       }
     }
@@ -430,20 +430,17 @@ export default function MultiStepContactOverlay({
                       </div>
 
                       <div className="input-group">
-                        <label htmlFor="mb">Mobile Number (10 digits)</label>
+                        <label htmlFor="mb">WhatsApp number (optional)</label>
                         <input
                           id="mb"
                           autoComplete="tel"
-                          maxLength={10}
-                          inputMode="numeric"
-                          pattern="[0-9]*"
+                          maxLength={30}
                           type="tel"
-                          placeholder="e.g. 9876543210"
+                          placeholder="e.g. +91 98765 43210"
                           value={mobile}
-                          onChange={(e) =>
-                            setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))
-                          }
+                          onChange={(e) => setMobile(e.target.value)}
                         />
+                        <small>Include your country code for a WhatsApp confirmation.</small>
                       </div>
                     </div>
                   </div>
