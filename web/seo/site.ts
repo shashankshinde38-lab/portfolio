@@ -78,7 +78,7 @@ export const pages = {
     description: "Read how Shashank Shinde uses Playwright and TypeScript for browser automation, isolated test contexts, reliable fixtures, and CI regression checks.",
   },
   "/skills/api-testing": {
-    title: "API Automation with Postman and REST Assured",
+    title: "API Testing with Postman and REST Assured",
     description: "See how Shashank Shinde uses Postman and REST Assured for API assertions, schema validation, authentication checks, and repeatable contract testing.",
   },
   "/skills/performance-testing": {
