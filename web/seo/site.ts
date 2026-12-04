@@ -17,8 +17,8 @@ type PageDetails = {
 
 export const pages = {
   "/": {
-    title: "Shashank Shinde | QA Automation Engineer & Software Testing Portfolio",
-    description: "Shashank Shinde is a QA automation engineer in Pune. Explore five software testing case studies covering checkout regression, API defects, and mobile app testing.",
+    title: "Shashank Shinde | QA Automation Engineer in Pune",
+    description: "Shashank Shinde is a QA automation engineer in Pune. Explore five testing case studies covering checkout regression, API defects, and mobile app testing.",
   },
   "/about": {
     title: "About Shashank Shinde, QA Engineer in Pune",
@@ -47,7 +47,7 @@ export const pages = {
   },
   "/skills": {
     title: "Software Testing Skills",
-    description: "Explore Shashank Shinde’s QA toolkit, from Selenium and Playwright automation to API validation, mobile testing with Appium, and performance testing with JMeter.",
+    description: "Explore Shashank Shinde’s QA toolkit, from Selenium and Playwright to API validation, mobile testing with Appium, and performance testing with JMeter.",
   },
   "/automation-testing": {
     title: "Web Test Automation and Regression Testing",
@@ -78,7 +78,7 @@ export const pages = {
     description: "Read how Shashank Shinde uses Playwright and TypeScript for browser automation, isolated test contexts, reliable fixtures, and CI regression checks.",
   },
   "/skills/api-testing": {
-    title: "API Test Automation with Postman and REST Assured",
+    title: "API Automation with Postman and REST Assured",
     description: "See how Shashank Shinde uses Postman and REST Assured for API assertions, schema validation, authentication checks, and repeatable contract testing.",
   },
   "/skills/performance-testing": {
@@ -129,7 +129,7 @@ export type PortfolioPath = keyof typeof pages;
 
 export function pageMetadata(path: PortfolioPath): Metadata {
   const page: PageDetails = pages[path];
-  const title = path === "/" ? page.title : `${page.title} | ${siteName}`;
+  const title = path === "/" ? page.title : `${page.title} | Shashank Shinde`;
   const url = new URL(path, siteOrigin).href;
   const image = {
     url: page.projectImage

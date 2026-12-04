@@ -114,6 +114,7 @@ export default function ProjectLaptopShowcase({
       className={`lp-showcase ${compact ? "lp-showcase--compact" : ""}`}
       aria-label="Interactive project previews"
     >
+      {compact && <h2 className="sr-only">Selected QA case studies</h2>}
       {!compact && (
         <div className="lp-showcase-heading">
           <span className="lp-eyebrow">

@@ -282,7 +282,7 @@ export default function MultiStepContactOverlay({
               <div className="success-icon-wrap">
                 <CheckCircle2 size={48} className="text-terracotta" />
               </div>
-              <h3 className="success-title" ref={stepHeading} tabIndex={-1}>Enquiry Received Successfully!</h3>
+              <h2 className="success-title" ref={stepHeading} tabIndex={-1}>Enquiry Received Successfully!</h2>
               <p className="success-desc">
                 Thank you, <strong>{fullName}</strong>. Your enquiry regarding{" "}
                 <em>{selectedService}</em> has been securely logged. I typically review inbound
@@ -314,9 +314,9 @@ export default function MultiStepContactOverlay({
                   <span className="step-tag font-serif italic">
                     Step 01 · Area of Collaboration
                   </span>
-                  <h3 className="step-heading" ref={stepHeading} tabIndex={-1}>
+                  <h2 className="step-heading" ref={stepHeading} tabIndex={-1}>
                     What testing capability are you looking to engage?
-                  </h3>
+                  </h2>
                   <p className="step-subheading">
                     Select the primary quality assurance domain that matches your immediate needs.
                   </p>
@@ -350,7 +350,7 @@ export default function MultiStepContactOverlay({
               {currentStep === 2 && (
                 <div className="contact-step-content">
                   <span className="step-tag font-serif italic">Step 02 · Timing &amp; Urgency</span>
-                  <h3 className="step-heading" ref={stepHeading} tabIndex={-1}>When are you looking to begin?</h3>
+                  <h2 className="step-heading" ref={stepHeading} tabIndex={-1}>When are you looking to begin?</h2>
                   <p className="step-subheading">
                     Helps me plan testing cycles and sprint allocation.
                   </p>
@@ -384,7 +384,7 @@ export default function MultiStepContactOverlay({
               {currentStep === 3 && (
                 <div className="contact-step-content">
                   <span className="step-tag font-serif italic">Step 03 · Identification</span>
-                  <h3 className="step-heading" ref={stepHeading} tabIndex={-1}>How should I address you and reply?</h3>
+                  <h2 className="step-heading" ref={stepHeading} tabIndex={-1}>How should I address you and reply?</h2>
                   <p className="step-subheading">
                     I respond directly to verify technical specifications.
                   </p>
@@ -451,7 +451,7 @@ export default function MultiStepContactOverlay({
               {currentStep === 4 && (
                 <div className="contact-step-content">
                   <span className="step-tag font-serif italic">Step 04 · Scope &amp; Details</span>
-                  <h3 className="step-heading" ref={stepHeading} tabIndex={-1}>Tell me about your testing requirements</h3>
+                  <h2 className="step-heading" ref={stepHeading} tabIndex={-1}>Tell me about your testing requirements</h2>
                   <p className="step-subheading">
                     Include details on the target platforms, repositories, current defect pain
                     points, or latency targets.
@@ -477,7 +477,7 @@ export default function MultiStepContactOverlay({
               {currentStep === 5 && (
                 <div className="contact-step-content">
                   <span className="step-tag font-serif italic">Step 05 · Final Confirmation</span>
-                  <h3 className="step-heading" ref={stepHeading} tabIndex={-1}>Review your enquiry before dispatch</h3>
+                  <h2 className="step-heading" ref={stepHeading} tabIndex={-1}>Review your enquiry before dispatch</h2>
                   <p className="step-subheading">
                     Your details will be transmitted securely to Shashank Shinde.
                   </p>

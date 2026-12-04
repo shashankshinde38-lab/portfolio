@@ -131,6 +131,7 @@ export default function HeroSection({
             </p>
 
             <div className="sh-hero__metrics">
+              <h2 className="sr-only">QA practice results</h2>
               {METRICS.map(([value, category, title, detail]) => (
                 <div key={title}>
                   <span className="sh-hero__metric-tag">{category}</span>
