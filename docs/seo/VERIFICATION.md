@@ -1,6 +1,6 @@
 # Search verification on 22 November 2026
 
-See [Search branding and keyword map](SEARCH_BRANDING_AND_KEYWORDS.md) for the latest release.
+For the current canonical hostname and 13 December checks, see the [audit](SEO_AUDIT.md), [implementation](SEO_IMPLEMENTATION.md), and [release verification](DEPLOYMENT_CHECKLIST.md). This report records the earlier hostname and its historical status.
 
 November 22, 2026 IST · [Shashank Shinde Portfolio](https://shashankportfolio-jet.vercel.app/)
 

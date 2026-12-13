@@ -1,10 +1,22 @@
 ﻿import { writeFile } from "node:fs/promises";
 
+import { setTimeout as delay } from "node:timers/promises";
+
 const canonicalOrigin = "https://shashankshindeportfolio.vercel.app";
 const target = new URL(process.env.SEO_TEST_ORIGIN ?? canonicalOrigin).origin;
 const report = { checkedAt: new Date().toISOString(), target, pages: [], endpoints: [], problems: [] };
-const request = (url, options = {}) =>
-  fetch(url, { redirect: "manual", signal: AbortSignal.timeout(15_000), ...options });
+async function request(url, options = {}) {
+  const send = () => fetch(url, { redirect: "manual", signal: AbortSignal.timeout(15_000), ...options });
+  try {
+    const response = await send();
+    if (response.status !== 429 && response.status < 500) return response;
+    await response.body?.cancel();
+  } catch (error) {
+    if (!["TimeoutError", "TypeError"].includes(error.name)) throw error;
+  }
+  await delay(1_000);
+  return send();
+}
 const tags = (html, element) => Array.from(html.matchAll(new RegExp("<" + element + "\\b[^>]*>", "gi")), ([tag]) =>
   Object.fromEntries(Array.from(tag.matchAll(/([\w:-]+)="([^"]*)"/g), ([, name, value]) => [name, value])),
 );
@@ -102,7 +114,13 @@ try {
     throw new Error("Invalid production sitemap");
   }
 
-  for (const url of urls) await auditPage(url);
+  for (const url of urls) {
+    try {
+      await auditPage(url);
+    } catch (error) {
+      problem(url.pathname, error.message);
+    }
+  }
 
   await checkEndpoint("/robots.txt", 200, async (res) => {
     const robots = await res.text();

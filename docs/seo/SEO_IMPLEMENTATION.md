@@ -1,4 +1,4 @@
-﻿# SEO implementation
+# SEO implementation
 
 See [baseline](SEO_AUDIT.md), [keywords and competitors](KEYWORD_STRATEGY.md), [AI discovery](AI_SEARCH_OPTIMIZATION.md), [marketing plan](CONTENT_MARKETING_PLAN.md), [monitoring and account actions](SEO_MONITORING.md), and [release checks](DEPLOYMENT_CHECKLIST.md).
 
@@ -34,3 +34,29 @@ The redirect list comes from the repo and existing aliases. The previous site’
 The homepage links WebSite, WebPage and Person. About uses ProfilePage with the existing person, location, links and skills. No optional date fields are emitted in ProfilePage. The projects retain Article schema with their visible project artwork and an author matching the portfolio. Relevant breadcrumbs reflect visible landmarks. The QA Lab and contact retain CollectionPage and ContactPage. FAQ answers and structured values come from the same text sources.
 
 Validation parses JSON-LD every time the sitemap is crawled or the build is checked. It checks one H1 and canonical metadata on all 24 routes, and checks Article and BreadcrumbList for the five case studies. Google indexed-state inspection returned a passing rich-result verdict for About. A current third-party rich-result preview and Google display are separate from these checks.
+
+## Cold mobile performance
+
+Three cold live runs per route on 13 December 2026 IST. Profile: Microsoft Edge 159.0.4402.55 on Windows with Playwright Pixel 7 emulation, 412 ? 839 CSS-pixel viewport, 1.6 Mbps down, 750 kbps up, 150 ms added latency, 4? CPU slowdown, disabled HTTP cache, and blocked service workers. Full load is navigation loadEventEnd. LCP and CLS also include a 2.5-second observation after load. Values are medians.
+
+| Route | LCP before ? after | Full load before ? after | Lab CLS after |
+| --- | ---: | ---: | ---: |
+| Homepage | 2.244 ? 1.508 s | 3.588 ? 3.503 s | 0.00007 |
+| DRIWE case study | 1.924 ? 1.644 s | 3.428 ? 2.763 s | 0 |
+| QA Lab | 1.700 ? 1.524 s | 2.677 ? 2.820 s | 0 |
+| Contact | 1.212 ? 1.524 s | 2.608 ? 2.706 s | 0 |
+
+Three of four routes met the 3-second full-load target. The homepage's LCP is under 2.5 seconds, while its median full load is 0.503 seconds above target. Median homepage transfer fell from approximately 584 KB to 527 KB, including 208 KB of JavaScript after release. Shared JS, four WOFF2 font files, and variable delivery latency remain contributors to full-load time. The lab did not measure field INP.
+
+CrUX Vis reported HTTP 404 for both the canonical origin and homepage data queries, so there are no public p75 field results in this sample. The public PageSpeed API also returned HTTP 429. The performance table is independent of field data.
+
+### Lighthouse homepage
+
+Lighthouse 13.8.0 on the same Edge build used its standard mobile settings and desktop preset. These are single-run scores. The cold-device medians above use a separate repeated profile.
+
+| Preset | Performance before ? after | Accessibility before ? after | SEO before ? after |
+| --- | ---: | ---: | ---: |
+| Mobile | 94 ? 94 | 97 ? 100 | 100 ? 100 |
+| Desktop | 100 ? 100 | 93 ? 100 | 100 ? 100 |
+
+The sampled low contrast, visible-label mismatch, and timeline touch-target failures cleared. The run also read the revised llms.txt link syntax. Lighthouse scores cover automated checks and do not establish WCAG conformance. Public crawl, mobile, Lighthouse, and CrUX captures are in the local ignored artifacts/seo-launch/dec13 directory.
