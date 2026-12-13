@@ -482,7 +482,7 @@ export default function MultiStepContactOverlay({
 
               {/* STEP 5: REVIEW & SEND */}
               {currentStep === 5 && (
-                <div className="contact-step-content">
+                <div className="contact-step-content contact-step-review">
                   <span className="step-tag font-serif italic">Step 05 · Final Confirmation</span>
                   <h2 className="step-heading" ref={stepHeading} tabIndex={-1}>Review your enquiry before dispatch</h2>
                   <p className="step-subheading">
@@ -522,7 +522,7 @@ export default function MultiStepContactOverlay({
               {errorMsg && <p className="contact-error-banner font-mono" role="alert">{errorMsg}</p>}
 
               {/* Navigation Controls */}
-              <div className="contact-modal-actions">
+              <div className={currentStep === 5 ? "contact-modal-actions contact-modal-actions-review" : "contact-modal-actions"}>
                 {currentStep > 1 && (
                   <button
                     type="button"

@@ -1279,9 +1279,19 @@ html.dark-theme .timeline-section-root {
   }
   html .brand-text {
     font-size: 11px;
+    white-space: normal;
   }
   html .site-header-brand {
     gap: 6px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  html .site-header-brand > :first-child {
+    flex-shrink: 0;
+  }
+  html .site-header-right-group {
+    flex: 0 0 auto;
+    gap: clamp(6px, 2vw, 12px);
   }
   html .site-header-action-btn.site-header-card-btn {
     padding: 8px;
@@ -1546,6 +1556,9 @@ html.dark-theme .timeline-section-root {
   }
   html .contact-step-content {
     padding: 22px 18px;
+  }
+  html .contact-step-review {
+    padding-inline: 0;
   }
   html .choice-card {
     padding: 13px 12px;
