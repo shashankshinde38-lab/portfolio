@@ -1,0 +1,62 @@
+name: Portfolio search checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 1 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: node scripts/verify_built_html.js
+      - run: node --test tests/security-contract.test.mjs tests/whatsapp-client.test.mjs tests/favicon-branding.test.mjs
+
+  production:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SEO_TEST_ORIGIN: https://shashankshindeportfolio.vercel.app
+      FAVICON_TEST_ORIGIN: https://shashankshindeportfolio.vercel.app
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: node scripts/crawl_routes.mjs
+      - run: node --test tests/favicon-branding.test.mjs
+      - name: Check mobile Lighthouse regression budgets
+        run: |
+          npm exec --yes --package=lighthouse@13.8.0 -- lighthouse "$SEO_TEST_ORIGIN/" \
+            --quiet --chrome-flags="--headless --no-sandbox" \
+            --only-categories=performance,accessibility,seo --output=json --output-path=lighthouse.json
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const { categories } = JSON.parse(readFileSync('lighthouse.json', 'utf8'));
+          for (const [name, minimum] of Object.entries({ performance: 0.85, accessibility: 0.90, seo: 0.95 })) {
+            const score = categories[name]?.score;
+            console.log(name, score);
+            if (typeof score !== 'number' || score < minimum) process.exitCode = 1;
+          }
+          JS

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import confetti from "canvas-confetti";
 import {
   ArrowLeft,
   ArrowRight,
@@ -219,14 +218,22 @@ export default function MultiStepContactOverlay({
         );
       focusStep.current = true;
       setIsSuccess(true);
-      trackEvent("contact_submit_success", { location: inline ? "contact_page" : "contact_overlay" });
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ["#A4552C", "#1A1818", "#D5CDCA", "#2D8A4E"],
-        });
+      trackEvent("contact_submit_success", {
+        location: inline ? "contact_page" : "contact_overlay",
+        reasonCategory: SERVICE_OPTIONS.find(({ label }) => label === selectedService)?.id,
+      });
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        void import("canvas-confetti")
+          .then(({ default: confetti }) => confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ["#A4552C", "#1A1818", "#D5CDCA", "#2D8A4E"],
+          }))
+          .catch(() => {
+            // The animation is optional once the server has confirmed the enquiry.
+          });
+      }
     } catch (err: unknown) {
       const error = err as Error;
       setErrorMsg(error.message || "Something went wrong. Please try again.");

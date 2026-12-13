@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
 import FlipCalendar from "@/web/components/FlipCalendar/FlipCalendar";
 import LiquidReveal from "@/web/components/LiquidReveal/LiquidReveal";
+import { trackEvent } from "@/web/utils/analytics";
 import "./HeroSection.css";
 
 interface HeroSectionProps {
@@ -105,7 +106,9 @@ export default function HeroSection({
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
 
-          <Link href="/contact">Contact Shashank</Link>
+          <Link href="/contact" onClick={() => trackEvent("contact_cta_click", { location: "hero" })}>
+            Contact Shashank
+          </Link>
 
           {onOpenCard && (
             <button

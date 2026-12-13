@@ -1,9 +1,10 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Mail, type SMTPSentMessageInfo, type SMTPTransportOptions } from "nodemailer";
 import { promises as dns } from "dns";
 
-let _transporter: nodemailer.Transporter | null = null;
+type PortfolioMailTransport = Mail<SMTPSentMessageInfo, SMTPTransportOptions>;
+let _transporter: PortfolioMailTransport | null = null;
 
-export async function getTransporter(): Promise<nodemailer.Transporter | null> {
+export async function getTransporter(): Promise<PortfolioMailTransport | null> {
   if (_transporter) return _transporter;
 
   const user = process.env.GMAIL_USER || "shashankshindeisabrand@gmail.com";

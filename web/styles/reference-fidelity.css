@@ -465,7 +465,7 @@ html .timeline-card-presentation {
   background: none;
   box-shadow: none;
   padding: 0 0 90px 36px;
-  opacity: 0.55;
+  opacity: 0.8;
   transition: opacity 0.4s;
 }
 html .timeline-card-presentation.is-current {
@@ -519,6 +519,16 @@ html .timeline-metric-val {
 }
 html .timeline-metric-lbl {
   font-size: 10px;
+}
+html.dark-theme .timeline-card-org,
+html.dark-theme .projects-preview-section .projects-kicker,
+html.dark-theme .lp-eyebrow,
+html.dark-theme .banner-kicker {
+  color: var(--accent-light);
+}
+
+html.dark-theme .timeline-metric-lbl {
+  color: var(--text-secondary);
 }
 html .timeline-tag {
   font-size: 10px;

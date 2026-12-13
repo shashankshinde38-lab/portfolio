@@ -170,21 +170,31 @@
 /* Quick Milestone Dots */
 .timeline-milestone-dots {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.25rem;
 }
 
 .timeline-dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.timeline-dot::before {
+  content: "";
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--border-subtle, #D5CDCA);
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  transition: all 0.25s ease;
+  transition: background-color 0.25s ease, transform 0.25s ease;
 }
 
-.timeline-dot.active {
+.timeline-dot.active::before {
   background: var(--secondary, #A4552C);
   transform: scale(1.3);
 }

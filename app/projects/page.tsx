@@ -40,7 +40,8 @@ export default function ProjectsIndexPage() {
       pageUrl={pageUrl}
       description="Explore five software testing case studies by QA engineer Shashank Shinde, covering test automation, API validation, mobile QA, and JMeter load testing."
     >
-      <section className="aeo-direct-answer-card" aria-label="Testing portfolio highlights">
+      <section className="aeo-direct-answer-card" aria-labelledby="case-study-reading-guide">
+        <h2 id="case-study-reading-guide" className="content-section-title">What do these QA case studies show?</h2>
         <p className="aeo-direct-answer-text">
           See how I tested checkout prices and inventory in the{" "}
           <Link href={CASE_STUDY_ROUTES["TC-002"]}>Grosido checkout regression case study</Link>, investigated duplicate

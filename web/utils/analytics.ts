@@ -9,6 +9,8 @@ type PortfolioEventName =
   | "case_study_view"
   | "linkedin_click"
   | "github_click"
+  | "email_click"
+  | "contact_cta_click"
   | "contact_start"
   | "contact_submit_success";
 
@@ -119,10 +121,24 @@ export function trackEvent(name: PortfolioEventName, data: PortfolioEventData = 
   }
 }
 
-export function trackResumeLink(event: MouseEvent) {
+export function trackPortfolioLink(event: MouseEvent) {
   if (event.defaultPrevented || !(event.target instanceof Element)) return;
   const link = event.target.closest<HTMLAnchorElement>("a[href]");
-  if (!link || link.origin !== location.origin) return;
+  if (!link) return;
+
+  if (link.protocol === "mailto:") {
+    trackEvent("email_click");
+    return;
+  }
+  if (link.hostname === "www.linkedin.com" && link.pathname.replace(/\/$/, "") === "/in/shashank-shinde7") {
+    trackEvent("linkedin_click");
+    return;
+  }
+  if (link.hostname === "github.com" && link.pathname.replace(/\/$/, "") === "/shashankshinde38-lab") {
+    trackEvent("github_click");
+    return;
+  }
+  if (link.origin !== location.origin) return;
 
   if (/^\/files\/Shashank_Shinde_Resume(?:_Detailed)?\.pdf$/.test(link.pathname)) {
     trackEvent(link.hasAttribute("download") ? "resume_download" : "resume_view");

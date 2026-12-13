@@ -326,7 +326,8 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    background: #f9fafb
+    background: #f9fafb;
+    color: #62666a
 }
 
 .lp-browser-symbol {

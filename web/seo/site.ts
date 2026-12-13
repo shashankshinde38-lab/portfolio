@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const siteName = "Shashank Shinde Portfolio";
 export const siteOrigin = "https://shashankshindeportfolio.vercel.app";
 export const siteUrl = `${siteOrigin}/`;
-export const brandImagePath = "/android-chrome-512x512.png";
+export const brandImagePath = "/favicon-32x32.png";
 export const faviconPath = "/android-chrome-192x192.png";
 const portfolioSocialImagePath = "/images/portfolio-social.jpg";
 
@@ -17,8 +17,8 @@ type PageDetails = {
 
 export const pages = {
   "/": {
-    title: "Shashank Shinde | QA Automation Engineer in Pune",
-    description: "Shashank Shinde is a QA automation engineer in Pune. Explore five testing case studies covering checkout regression, API defects, and mobile app testing.",
+    title: "Shashank Shinde | QA Automation Engineer & Software Testing Portfolio",
+    description: "Explore Shashank Shinde’s software testing portfolio in Pune, India, with QA case studies and skills in Playwright, Selenium, APIs, mobile testing, and JMeter.",
   },
   "/about": {
     title: "About Shashank Shinde, QA Engineer in Pune",
@@ -43,7 +43,7 @@ export const pages = {
   },
   "/contact": {
     title: "Contact Shashank Shinde",
-    description: "Contact Pune-based software test engineer Shashank Shinde about QA or SDET roles, freelance software testing, and test automation projects.",
+    description: "Contact Pune-based software test engineer Shashank Shinde about QA roles or freelance testing. Share your test scope and timeline or download his résumé.",
   },
   "/skills": {
     title: "Software Testing Skills",

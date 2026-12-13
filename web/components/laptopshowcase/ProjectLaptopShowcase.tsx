@@ -76,7 +76,7 @@ function ProjectScene({
               <Link
                 href={project.href}
                 className="lp-visit"
-                aria-label={`Read ${project.name} case study`}
+                aria-label={`Explore case study: ${project.name}`}
               >
                 <span>EXPLORE CASE STUDY</span>
                 <ArrowUpRight size={19} />

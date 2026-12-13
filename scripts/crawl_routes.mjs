@@ -1,112 +1,136 @@
-import fs from "fs";
+﻿import { writeFile } from "node:fs/promises";
 
-const BASE_URL = "https://shashankshindeportfolio.vercel.app";
+const canonicalOrigin = "https://shashankshindeportfolio.vercel.app";
+const target = new URL(process.env.SEO_TEST_ORIGIN ?? canonicalOrigin).origin;
+const report = { checkedAt: new Date().toISOString(), target, pages: [], endpoints: [], problems: [] };
+const request = (url, options = {}) =>
+  fetch(url, { redirect: "manual", signal: AbortSignal.timeout(15_000), ...options });
+const tags = (html, element) => Array.from(html.matchAll(new RegExp("<" + element + "\\b[^>]*>", "gi")), ([tag]) =>
+  Object.fromEntries(Array.from(tag.matchAll(/([\w:-]+)="([^"]*)"/g), ([, name, value]) => [name, value])),
+);
+const problem = (url, message) => report.problems.push({ url, message });
+const hasNoindex = (value) => /\b(?:noindex|none)\b/i.test(value ?? "");
+const matchesUrl = (values, url) => values.length === 1 && URL.canParse(values[0]) && new URL(values[0]).href === url.href;
+const sameOriginAssets = new Set();
+const sameOriginLinks = new Set();
+const titles = new Set();
+const descriptions = new Set();
 
-const ROUTES = [
-  { path: "/", type: "Root / Overview", name: "Homepage" },
-  { path: "/about", type: "Core Hub", name: "About Profile" },
-  { path: "/experience", type: "Core Hub", name: "Work Experience" },
-  { path: "/skills", type: "Core Hub", name: "Skills Directory" },
-  { path: "/projects", type: "Core Hub", name: "Projects Directory" },
-  { path: "/skills/selenium-automation", type: "Skill Deep Dive", name: "Selenium Automation" },
-  { path: "/skills/playwright-automation", type: "Skill Deep Dive", name: "Playwright Automation" },
-  { path: "/skills/api-testing", type: "Skill Deep Dive", name: "REST API Testing" },
-  { path: "/skills/performance-testing", type: "Skill Deep Dive", name: "JMeter Performance" },
-  { path: "/skills/mobile-testing", type: "Skill Deep Dive", name: "Mobile Appium Testing" },
-  { path: "/projects/driwe-qa-case-study", type: "QA Case Study", name: "DRIWE Mobility QA" },
-  { path: "/projects/grosido-qa-case-study", type: "QA Case Study", name: "Grosido Grocery QA" },
-  { path: "/projects/ecommerce-testing-case-study", type: "QA Case Study", name: "E-Commerce QA" },
-  { path: "/projects/ride-sharing-testing-case-study", type: "QA Case Study", name: "Ride Sharing QA" },
-  { path: "/projects/urban-build-testing-case-study", type: "QA Case Study", name: "Urban Build QA" },
-  { path: "/non-existent-edge-case-test", type: "Error Handler", name: "Custom 404 Route", expectedStatus: 404 },
-  { path: "/robots.txt", type: "Machine Endpoint", name: "Robots Directives" },
-  { path: "/sitemap.xml", type: "Machine Endpoint", name: "XML Sitemap" },
-  { path: "/llms.txt", type: "Machine Endpoint", name: "LLM Brief Manifest" },
-  { path: "/llms-full.txt", type: "Machine Endpoint", name: "LLM Complete Evidence" },
-  { path: "/files/Shashank_Shinde_Resume.pdf", type: "Asset", name: "ATS 1-Page Resume PDF" },
-  { path: "/api/pulse", type: "API Endpoint", name: "Health Pulse API" }
-];
+async function auditPage(url) {
+  const path = url.pathname;
+  const start = performance.now();
+  const res = await request(new URL(path, target));
+  const html = await res.text();
+  const head = html.split("</head>", 1)[0];
+  const metas = tags(head, "meta");
+  const links = tags(head, "link");
+  const title = Array.from(head.matchAll(/<title>([^<]*)<\/title>/g), ([, text]) => text);
+  const meta = (name, key = "name") => metas.filter((tag) => tag[key] === name).map((tag) => tag.content);
+  const descriptionsForPage = meta("description");
+  const canonical = links.filter((tag) => tag.rel === "canonical").map((tag) => tag.href);
+  const images = meta("og:image", "property");
+  const twitter = meta("twitter:card");
+  const headings = Array.from(html.matchAll(/<h1\b/g)).length;
+  const indexes = [...meta("robots"), ...meta("googlebot"), res.headers.get("x-robots-tag")];
+  const graphTypes = [];
 
-async function crawlAllRoutes() {
-  console.log("===============================================================");
-  console.log("PRODUCTION ROUTE CRAWL & HEALTH VERIFICATION");
-  console.log("===============================================================\n");
-
-  const results = [];
-
-  for (const route of ROUTES) {
-    const targetUrl = `${BASE_URL}${route.path}`;
-    const startTime = Date.now();
+  for (const [, data] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try {
-      const res = await fetch(targetUrl, {
-        headers: { "User-Agent": "QA-Automated-Auditor/1.0" }
-      });
-      const durationMs = Date.now() - startTime;
-      const status = res.status;
-      const expected = route.expectedStatus || 200;
-      const isStatusMatch = status === expected;
-
-      let title = "N/A";
-      let descLength = 0;
-      let h1Count = 0;
-      let hasJsonLd = false;
-      let canonical = "N/A";
-
-      if (res.headers.get("content-type")?.includes("text/html")) {
-        const text = await res.text();
-        const titleMatch = text.match(/<title>([^<]*)<\/title>/i);
-        title = titleMatch ? titleMatch[1] : "Missing";
-
-        const descMatch = text.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i) ||
-                          text.match(/<meta[^>]*content=["']([^"']*)["'][^>]*name=["']description["']/i);
-        descLength = descMatch ? descMatch[1].length : 0;
-
-        const h1Matches = [...text.matchAll(/<h1[^>]*>/gi)];
-        h1Count = h1Matches.length;
-
-        hasJsonLd = text.includes("application/ld+json");
-
-        const canonicalMatch = text.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["']/i);
-        canonical = canonicalMatch ? canonicalMatch[1] : "Missing";
-      }
-
-      const pass = isStatusMatch && (route.type.includes("Machine") || route.type.includes("Asset") || route.type.includes("API") || (h1Count === 1 && descLength >= 75 && descLength <= 160));
-
-      const entry = {
-        name: route.name,
-        path: route.path,
-        type: route.type,
-        status,
-        expected,
-        durationMs,
-        title,
-        descLength,
-        h1Count,
-        hasJsonLd,
-        canonical,
-        pass
-      };
-
-      results.push(entry);
-      console.log(`[${pass ? "PASS" : "FAIL"}] ${route.path} -> HTTP ${status} (${durationMs}ms) | H1: ${h1Count} | Desc: ${descLength}ch`);
-    } catch (err) {
-      console.error(`[ERROR] Failed to fetch ${targetUrl}:`, err.message);
-      results.push({
-        name: route.name,
-        path: route.path,
-        type: route.type,
-        status: "ERROR",
-        pass: false,
-        error: err.message
-      });
+      const schema = JSON.parse(data);
+      graphTypes.push(...(schema["@graph"] ?? [schema]).map((entity) => entity["@type"]));
+    } catch {
+      problem(path, "Invalid JSON-LD");
     }
   }
 
-  console.log("\nSummary:");
-  const total = results.length;
-  const passed = results.filter(r => r.pass).length;
-  console.log(`Total: ${total} | Passed: ${passed} | Failed: ${total - passed}`);
-  return results;
+  if (res.status !== 200) problem(path, "Expected HTTP 200");
+  if (head === html) problem(path, "Missing initial HTML head");
+  if (!matchesUrl(canonical, url)) problem(path, "Incorrect canonical");
+  if (title.length !== 1 || !title[0]?.trim() || titles.has(title[0])) problem(path, "Missing or duplicate title");
+  if (descriptionsForPage.length !== 1 || !descriptionsForPage[0]?.trim() || descriptions.has(descriptionsForPage[0])) {
+    problem(path, "Missing or duplicate description");
+  }
+  if (indexes.some(hasNoindex)) problem(path, "Sitemap URL has an indexing restriction");
+  if (headings !== 1) problem(path, "Expected one initial HTML H1");
+  if (!graphTypes.length || graphTypes.some((type) => !type)) problem(path, "Missing structured data type");
+  if (!matchesUrl(meta("og:url", "property"), url) || images.length !== 1 || twitter.join() !== "summary_large_image") {
+    problem(path, "Incomplete social metadata");
+  }
+  titles.add(title[0]);
+  descriptions.add(descriptionsForPage[0]);
+
+  for (const [value, set] of [
+    ...images.map((src) => [src, sameOriginAssets]),
+    ...links.filter((tag) => /^(?:icon|apple-touch-icon|manifest)$/.test(tag.rel)).map(({ href }) => [href, sameOriginAssets]),
+    ...tags(html, "img").map(({ src }) => [src, sameOriginAssets]),
+    ...tags(html, "a").filter(({ href }) => href).map(({ href }) => [href, sameOriginLinks]),
+  ]) {
+    if (!value) continue;
+    const reference = new URL(value.replaceAll("&amp;", "&"), url);
+    if (reference.origin === canonicalOrigin && !reference.pathname.startsWith("/api/")) {
+      set.add(reference.pathname);
+    }
+  }
+
+  report.pages.push({
+    path, status: res.status, elapsedMs: Math.round(performance.now() - start),
+    title: title[0], description: descriptionsForPage[0], canonical: canonical[0],
+    headings, robots: indexes.filter(Boolean), socialImage: images[0], graphTypes,
+  });
 }
 
-crawlAllRoutes();
+async function checkEndpoint(path, expectedStatus, validate, headers) {
+  const res = await request(new URL(path, target), { headers });
+  report.endpoints.push({
+    path, status: res.status, location: res.headers.get("location"),
+    cache: res.headers.get("cache-control"), type: res.headers.get("content-type"),
+  });
+  if (res.status !== expectedStatus || (validate && !(await validate(res)))) {
+    problem(path, "Unexpected status, headers, or content");
+  }
+  if (!res.bodyUsed) await res.body?.cancel();
+}
+
+try {
+  const sitemap = await request(new URL("/sitemap.xml", target));
+  const xml = await sitemap.text();
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, value]) => new URL(value));
+  const sitemapPaths = new Set(urls.map((url) => url.pathname));
+  if (sitemap.status !== 200 || urls.length === 0 || urls.length !== sitemapPaths.size ||
+      !sitemapPaths.has("/") || !sitemapPaths.has("/contact") || !sitemapPaths.has("/projects") ||
+      urls.some((url) => url.origin !== canonicalOrigin || url.hash || url.search)) {
+    throw new Error("Invalid production sitemap");
+  }
+
+  for (const url of urls) await auditPage(url);
+
+  await checkEndpoint("/robots.txt", 200, async (res) => {
+    const robots = await res.text();
+    const groups = robots.split(/\r?\n\s*\r?\n/);
+    return robots.includes("Sitemap: " + canonicalOrigin + "/sitemap.xml") &&
+      ["Googlebot", "Googlebot-Image", "Bingbot", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "*"].every((agent) =>
+        groups.some((group) => group.split(/\r?\n/).includes("User-agent: " + agent) &&
+          group.includes("Allow: /") && group.includes("Disallow: /admin") && group.includes("Disallow: /api/")),
+      );
+  });
+  await checkEndpoint("/llms.txt", 200, async (res) => (await res.text()).includes("[Homepage](" + canonicalOrigin + "/)"));
+  await checkEndpoint("/llms-full.txt", 200);
+  await checkEndpoint("/favicon.ico", 200, (res) => res.headers.get("content-type")?.startsWith("image/"));
+  await checkEndpoint("/files/Shashank_Shinde_Resume.pdf", 200, (res) => res.headers.get("content-type")?.startsWith("application/pdf"));
+  await checkEndpoint("/work", 200, async (res) => /name="robots" content="noindex/.test(await res.text()));
+  await checkEndpoint("/missing-portfolio-page-seo-check", 404);
+
+  for (const path of [...sameOriginAssets, ...sameOriginLinks]) {
+    if (sitemapPaths.has(path) || report.endpoints.some((endpoint) => endpoint.path === path)) continue;
+    await checkEndpoint(path, 200);
+  }
+} catch (error) {
+  problem(target, error.message);
+}
+
+if (process.env.SEO_CRAWL_REPORT) {
+  await writeFile(process.env.SEO_CRAWL_REPORT, JSON.stringify(report, null, 2) + "\n");
+}
+console.log(report.pages.length + " sitemap pages and " + report.endpoints.length + " additional URLs checked.");
+for (const issue of report.problems) console.error(issue.url + " " + issue.message);
+process.exitCode = Number(report.problems.length > 0);

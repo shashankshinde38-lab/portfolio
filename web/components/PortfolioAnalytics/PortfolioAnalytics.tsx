@@ -9,7 +9,7 @@ import {
   subscribeAnalyticsPreference,
   trackEvent,
   trackPageView,
-  trackResumeLink,
+  trackPortfolioLink,
 } from "@/web/utils/analytics";
 
 const serverPreference = () => null;
@@ -32,8 +32,8 @@ export default function PortfolioAnalytics({
       lastPath.current = null;
       return;
     }
-    document.addEventListener("click", trackResumeLink);
-    return () => document.removeEventListener("click", trackResumeLink);
+    document.addEventListener("click", trackPortfolioLink);
+    return () => document.removeEventListener("click", trackPortfolioLink);
   }, [enabled, measurementId]);
 
   useEffect(() => {

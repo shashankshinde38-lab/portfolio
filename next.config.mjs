@@ -2,6 +2,16 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const previousHost = [{ type: "host", value: "shashankportfolio-jet\\.vercel\\.app" }];
+const productionOrigin = "https://shashankshindeportfolio.vercel.app";
+const legacyPages = [
+  ["/home", "/"],
+  ["/web-developer", "/automation-testing"],
+  ["/app-developer", "/mobile-testing"],
+  ["/ui-ux-designer", "/manual-testing"],
+  ["/graphic-designer", "/api-testing"],
+  ["/photographer", "/performance-testing"],
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -23,43 +33,20 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      ...legacyPages.map(([source, destination]) => ({
+        source,
+        has: previousHost,
+        destination: `${productionOrigin}${destination}`,
+        permanent: true,
+      })),
       {
         // Existing Supabase installations POST their retry jobs to the previous host.
         source: "/:path((?!api/internal/whatsapp-retries$).*)",
-        has: [{ type: "host", value: "shashankportfolio-jet\\.vercel\\.app" }],
-        destination: "https://shashankshindeportfolio.vercel.app/:path",
+        has: previousHost,
+        destination: `${productionOrigin}/:path`,
         permanent: true,
       },
-      {
-        source: "/home",
-        destination: "/",
-        permanent: true,
-      },
-      {
-        source: "/web-developer",
-        destination: "/automation-testing",
-        permanent: true,
-      },
-      {
-        source: "/app-developer",
-        destination: "/mobile-testing",
-        permanent: true,
-      },
-      {
-        source: "/ui-ux-designer",
-        destination: "/manual-testing",
-        permanent: true,
-      },
-      {
-        source: "/graphic-designer",
-        destination: "/api-testing",
-        permanent: true,
-      },
-      {
-        source: "/photographer",
-        destination: "/performance-testing",
-        permanent: true,
-      },
+      ...legacyPages.map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },
   async rewrites() {

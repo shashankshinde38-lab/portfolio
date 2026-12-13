@@ -248,9 +248,8 @@ export default function LiquidReveal({
               e.stopPropagation();
               onOpenCard();
             }}
-            aria-label="Open 3D Ability Card"
           >
-            <Sparkles size={14} className="fig__card-sparkle" />
+            <Sparkles size={14} className="fig__card-sparkle" aria-hidden="true" />
             <span>My ability card</span>
           </button>
         )}
