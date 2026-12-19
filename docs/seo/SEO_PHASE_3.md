@@ -71,10 +71,25 @@ The Phase 3 public CrUX Vis query received HTTP 404 for both the canonical origi
 
 Future interactive hero work should keep the same H1, professional text, navigation, metadata and canonical in server HTML. Preserve Ability Card keyboard and touch behavior. Reserve fallback dimensions, load WebGL or game logic only after user intent, respect reduced motion, and retain a static experience. Before approval, rerun the same mobile and desktop profiles and keyboard, touch, contrast and layout checks. See [Chrome UX Report guidance](https://developer.chrome.com/docs/crux/guides/crux-api) and the [Phase 2 homepage baseline](SEO_PHASE_2.md).
 
+### Live homepage lab comparison
+
+Lighthouse 13.8.0 on Edge ran three cold navigations per preset against production on December 20 IST, using the same mobile/desktop simulation as Phase 2. Mobile scores were 98, 95 and 98. Desktop scores were 98, 100 and 100.
+
+| Median | Phase 2 mobile | Phase 3 mobile | Phase 2 desktop | Phase 3 desktop |
+| --- | ---: | ---: | ---: | ---: |
+| Performance | 98 | 98 | 100 | 100 |
+| LCP | 1.55 s | 1.66 s | 0.48 s | 0.45 s |
+| Total Blocking Time | 110 ms | 128 ms | 0 ms | 29 ms |
+| CLS | 0 | 0 | 0.001 | 0.001 |
+| JavaScript bytes transferred | 173,599 | 173,593 | 173,648 | 173,595 |
+| Speculative route requests | 0 | 0 | 0 | 0 |
+
+The slowest mobile LCP was 1.84 seconds. Initial script transfer was effectively unchanged, and all six runs scored 100 in accessibility. SEO scored 100 in five runs. The other desktop run scored 92 after Lighthouse timed out on robots.txt, which passed the live crawl. Mobile median LCP and blocking time were slightly higher than the last Phase 2 sample. This repeat supplies lab evidence and does not establish a field trend.
+
 ## Release validation
 
 - Production build, TypeScript, lint and generated HTML validation passed. The local production crawl and final [Vercel release](https://github.com/shashankshinde38-lab/portfolio/commit/b17360e) each passed the 24 sitemap pages and 29 additional checks. Production also passed the live 1440 px QA Lab view switch and the native Ability Card keyboard flip and readable heading checks.
-- Ability Card loader, desktop drag, double-click flip, touch, and reduced motion passed locally. The axe sweep passed 26 routes in both themes at 320 px after the accessible control fix. The contact suite passed six responsive review layouts and verified only the approved event properties on an intercepted success. Tests generated no live enquiries.
+- Ability Card loader, desktop drag, double-click flip, touch, and reduced motion passed locally. The axe sweep passed 26 routes in both themes at 320 px after the accessible control fix. The contact suite passed six responsive review layouts and verified only the approved event properties on an intercepted success. Tests generated no live enquiries. The Chromium production-build gate also passed for the deployed application commit. [GitHub Actions run](https://github.com/shashankshinde38-lab/portfolio/actions/runs/50523961856)
 - The final local door suite passed seven cases, including saved recording across navigation, Escape, reduced motion, Back, and the camera handoff. The project stack suite passed 30 checks. The reference UI script covers 24 routes and 171 layout samples and checks the public resume download. The read-only Node/security suite passed 20 checks with the credentialed admin case skipped.
 - Legacy ad hoc scripts that expect the former simulator are superseded by the active QA Lab coverage. Live or credentialed tests that write enquiry records remain separate.
 
