@@ -4,6 +4,8 @@ import { fileURLToPath } from "url";
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const previousHost = [{ type: "host", value: "shashankportfolio-jet\\.vercel\\.app" }];
 const productionOrigin = "https://shashankshindeportfolio.vercel.app";
+const blockIndexing = process.env.PORTFOLIO_NOINDEX === "1" ||
+  (Boolean(process.env.VERCEL_ENV) && process.env.VERCEL_ENV !== "production");
 const legacyPages = [
   ["/home", "/"],
   ["/web-developer", "/automation-testing"],
@@ -29,6 +31,9 @@ const nextConfig = {
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/qa-doors/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+      ...(blockIndexing
+        ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]
+        : []),
     ];
   },
   async redirects() {

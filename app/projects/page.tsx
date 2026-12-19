@@ -1,4 +1,5 @@
-import { pageMetadata, siteOrigin } from "@/web/seo/site";
+import { pageMetadata, pageStructuredData, siteOrigin, type CaseStudyPath } from "@/web/seo/site";
+import JsonLd from "@/web/seo/JsonLd";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -22,12 +23,30 @@ const pageUrl = `${siteOrigin}/projects`;
 
 export const metadata = pageMetadata("/projects");
 
-const CASE_STUDY_ROUTES: Record<string, string> = {
+const CASE_STUDY_ROUTES: Record<string, CaseStudyPath> = {
   "TC-001": "/projects/driwe-qa-case-study",
   "TC-002": "/projects/grosido-qa-case-study",
   "TC-003": "/projects/ecommerce-testing-case-study",
   "TC-004": "/projects/ride-sharing-testing-case-study",
   "TC-005": "/projects/urban-build-testing-case-study",
+};
+
+const listing = pageStructuredData("/projects", "CollectionPage");
+const caseStudyList = {
+  ...listing,
+  mainEntity: {
+    "@type": "ItemList",
+    "@id": `${pageUrl}#case-studies`,
+    itemListElement: ALL_PROJECTS.flatMap((project, index) => {
+      const path = CASE_STUDY_ROUTES[project.id];
+      return path ? [{
+        "@type": "ListItem",
+        position: index + 1,
+        name: project.name,
+        url: new URL(path, siteOrigin).href,
+      }] : [];
+    }),
+  },
 };
 
 export default function ProjectsIndexPage() {
@@ -40,6 +59,7 @@ export default function ProjectsIndexPage() {
       pageUrl={pageUrl}
       description="Explore five software testing case studies by QA engineer Shashank Shinde, covering test automation, API validation, mobile QA, and JMeter load testing."
     >
+      <JsonLd data={caseStudyList} />
       <section className="aeo-direct-answer-card" aria-labelledby="case-study-reading-guide">
         <h2 id="case-study-reading-guide" className="content-section-title">What do these QA case studies show?</h2>
         <p className="aeo-direct-answer-text">

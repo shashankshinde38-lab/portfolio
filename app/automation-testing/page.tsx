@@ -179,7 +179,7 @@ export default function AutomationTestingPage() {
             <span className="spec-code-lang">Playwright · TypeScript</span>
             <span>CartCheckoutFixture.spec.ts</span>
           </div>
-          <pre className="spec-code-body">
+          <pre className="spec-code-body" tabIndex={0}>
 {`import { test, expect } from '@playwright/test';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { InventoryPage } from '../pages/InventoryPage';

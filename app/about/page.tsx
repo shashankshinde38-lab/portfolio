@@ -142,7 +142,7 @@ export default function AboutPage() {
                 href="https://trailblazer.me/id/shashankshinde"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-cyan-400 hover:underline"
+                className="text-cyan-400 underline"
               >
                 trailblazer.me/id/shashankshinde
               </a>

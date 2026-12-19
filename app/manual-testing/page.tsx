@@ -179,7 +179,7 @@ export default function ManualTestingPage() {
             <span className="spec-code-lang">JIRA · DEF-419</span>
             <span>CRITICAL · SEV-1 / PRI-HIGH</span>
           </div>
-          <pre className="spec-code-body">
+          <pre className="spec-code-body" tabIndex={0}>
 {`ISSUE SUMMARY:
 [Cart/Checkout] Double submission during network latency creates duplicate debit authorization
 

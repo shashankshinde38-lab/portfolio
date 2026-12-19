@@ -41,6 +41,8 @@ async function auditPage(url) {
   const descriptionsForPage = meta("description");
   const canonical = links.filter((tag) => tag.rel === "canonical").map((tag) => tag.href);
   const images = meta("og:image", "property");
+  const ogFields = ["title", "description", "type", "site_name", "locale", "image:width", "image:height", "image:alt"];
+  const twitterFields = ["title", "description", "image", "image:alt"];
   const twitter = meta("twitter:card");
   const headings = Array.from(html.matchAll(/<h1\b/g)).length;
   const indexes = [...meta("robots"), ...meta("googlebot"), res.headers.get("x-robots-tag")];
@@ -65,7 +67,12 @@ async function auditPage(url) {
   if (indexes.some(hasNoindex)) problem(path, "Sitemap URL has an indexing restriction");
   if (headings !== 1) problem(path, "Expected one initial HTML H1");
   if (!graphTypes.length || graphTypes.some((type) => !type)) problem(path, "Missing structured data type");
-  if (!matchesUrl(meta("og:url", "property"), url) || images.length !== 1 || twitter.join() !== "summary_large_image") {
+  if (!matchesUrl(meta("og:url", "property"), url) || images.length !== 1 ||
+      !URL.canParse(images[0]) || new URL(images[0]).origin !== canonicalOrigin ||
+      twitter.join() !== "summary_large_image" ||
+      meta("twitter:image").join() !== images[0] ||
+      ogFields.some((name) => meta("og:" + name, "property").filter(Boolean).length !== 1) ||
+      twitterFields.some((name) => meta("twitter:" + name).filter(Boolean).length !== 1)) {
     problem(path, "Incomplete social metadata");
   }
   titles.add(title[0]);
@@ -87,7 +94,8 @@ async function auditPage(url) {
   report.pages.push({
     path, status: res.status, elapsedMs: Math.round(performance.now() - start),
     title: title[0], description: descriptionsForPage[0], canonical: canonical[0],
-    headings, robots: indexes.filter(Boolean), socialImage: images[0], graphTypes,
+    headings, robots: indexes.filter(Boolean), socialImage: images[0],
+    socialType: meta("og:type", "property")[0], twitterCard: twitter[0], graphTypes,
   });
 }
 

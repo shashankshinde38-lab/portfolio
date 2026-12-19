@@ -179,7 +179,7 @@ export default function ApiTestingPage() {
             <span className="spec-code-lang">Java · REST Assured</span>
             <span>RideBookingContractTest.java</span>
           </div>
-          <pre className="spec-code-body">
+          <pre className="spec-code-body" tabIndex={0}>
 {`package com.profcyma.qa.tests.api;
 
 import io.restassured.RestAssured;

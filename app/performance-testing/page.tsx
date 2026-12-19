@@ -179,7 +179,7 @@ export default function PerformanceTestingPage() {
             <span className="spec-code-lang">Shell · JMeter CLI</span>
             <span>run-distributed-load-test.sh</span>
           </div>
-          <pre className="spec-code-body">
+          <pre className="spec-code-body" tabIndex={0}>
 {`#!/usr/bin/env bash
 # Execute Non-GUI Distributed JMeter Load Test with APDEX Scoring & HTML Dashboard
 set -euo pipefail

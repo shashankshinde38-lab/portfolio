@@ -31,22 +31,21 @@ export default function NotFound() {
           Let&apos;s get you back to the verified test suites.
         </p>
         <div className="not-found-actions">
-          <Link href="/" className="btn-primary btn-3d-glow" aria-label="Return to portfolio homepage">
+          <Link href="/" className="btn-primary btn-3d-glow">
             <ArrowLeft size={16} /> Back to Portfolio
           </Link>
-          <Link href="/projects" className="btn-secondary btn-3d-glass" aria-label="View QA projects">
+          <Link href="/projects" className="btn-secondary btn-3d-glass">
             <Layers size={16} /> Explore Projects
           </Link>
-          <Link href="/skills" className="btn-secondary btn-3d-glass" aria-label="View QA skills">
+          <Link href="/skills" className="btn-secondary btn-3d-glass">
             <Activity size={16} /> QA Skills Directory
           </Link>
-          <Link href="/contact" className="btn-secondary btn-3d-glass" aria-label="Contact Shashank Shinde">
+          <Link href="/contact" className="btn-secondary btn-3d-glass">
             <Send size={15} /> Contact Me
           </Link>
           <a
             href="mailto:shashankshinde38@gmail.com?subject=Broken%20Link%20Report%20-%20QA%20Portfolio"
             className="not-found-report-link"
-            aria-label="Report broken link via email"
           >
             <Mail size={14} /> Report broken route
           </a>

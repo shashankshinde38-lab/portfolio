@@ -179,7 +179,7 @@ export default function MobileTestingPage() {
             <span className="spec-code-lang">Java · Appium 2.x UIAutomator2</span>
             <span>BlueprintCanvasGestureTest.java</span>
           </div>
-          <pre className="spec-code-body">
+          <pre className="spec-code-body" tabIndex={0}>
 {`package com.profcyma.qa.tests.mobile;
 
 import io.appium.java_client.android.AndroidDriver;

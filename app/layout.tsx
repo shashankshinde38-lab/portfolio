@@ -5,16 +5,18 @@ import SkipLink from "@/web/components/SkipLink/SkipLink";
 import SpecialtyDoorNavigation from "@/web/components/QADoorsFrame/SpecialtyDoorNavigation";
 import SmoothScroll from "@/web/components/SmoothScroll/SmoothScroll";
 import { analyticsMeasurementId } from "@/web/utils/analytics";
-import { faviconPath, pages, siteName, siteUrl } from "@/web/seo/site";
+import { authorName, faviconPath, pages, siteLanguage, siteName, siteTitleTemplate, siteUrl } from "@/web/seo/site";
 import "./globals.css";
 import "@/web/styles/reference-fidelity.css";
 
 const measurementId = analyticsMeasurementId();
+const bingVerification = process.env.BING_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: siteName,
-  authors: [{ name: "Shashank Shinde", url: siteUrl }],
+  title: { default: siteName, template: siteTitleTemplate },
+  description: pages["/"].description,
+  authors: [{ name: authorName, url: siteUrl }],
   applicationName: siteName,
   icons: {
     icon: [{ url: faviconPath, sizes: "192x192", type: "image/png" }],
@@ -22,7 +24,10 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   robots: { index: true, follow: true, "max-image-preview": "large" },
-  verification: { google: "googlebcc3fd247517937d" },
+  verification: {
+    google: "googlebcc3fd247517937d",
+    other: bingVerification ? { "msvalidate.01": bingVerification } : undefined,
+  },
 };
 
 export const viewport: Viewport = {
@@ -34,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" suppressHydrationWarning data-scroll-behavior="smooth">
+    <html lang={siteLanguage} suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
         <script
           dangerouslySetInnerHTML={{

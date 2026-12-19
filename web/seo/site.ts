@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
 export const siteName = "Shashank Shinde Portfolio";
+export const authorName = "Shashank Shinde";
+export const siteLanguage = "en-IN";
+export const siteTitleTemplate = `%s | ${authorName}`;
 export const siteOrigin = "https://shashankshindeportfolio.vercel.app";
 export const siteUrl = `${siteOrigin}/`;
 export const brandImagePath = "/favicon-32x32.png";
@@ -129,7 +132,7 @@ export type PortfolioPath = keyof typeof pages;
 
 export function pageMetadata(path: PortfolioPath): Metadata {
   const page: PageDetails = pages[path];
-  const title = path === "/" ? page.title : `${page.title} | Shashank Shinde`;
+  const title = path === "/" ? page.title : siteTitleTemplate.replace("%s", page.title);
   const url = new URL(path, siteOrigin).href;
   const image = {
     url: page.projectImage
@@ -142,7 +145,7 @@ export function pageMetadata(path: PortfolioPath): Metadata {
   };
 
   return {
-    title: { absolute: title },
+    title: path === "/" ? { absolute: title } : page.title,
     description: page.description,
     ...(!page.noindex && { alternates: { canonical: url } }),
     ...(page.noindex && { robots: { index: false, follow: true } }),
@@ -151,7 +154,7 @@ export function pageMetadata(path: PortfolioPath): Metadata {
       description: page.description,
       url,
       siteName,
-      locale: "en_IN",
+      locale: siteLanguage.replace("-", "_"),
       type: page.profile ? "profile" : page.projectImage ? "article" : "website",
       images: [image],
     },
@@ -164,7 +167,7 @@ export const heroPortraitUrl = `${siteOrigin}/images/hero-figure-cream.webp`;
 const person = {
   "@type": "Person",
   "@id": `${siteUrl}#person`,
-  name: "Shashank Shinde",
+  name: authorName,
   jobTitle: "Software Test Engineer",
   description: "Software test engineer in Pune, India, working in QA automation, API, mobile, and performance testing.",
   url: siteUrl,
@@ -202,7 +205,7 @@ export function caseStudyStructuredData(path: CaseStudyPath) {
     description: page.description,
     image: `${siteOrigin}/images/projects/${page.projectImage}-case-study.webp`,
     author: person,
-    inLanguage: "en-IN",
+    inLanguage: siteLanguage,
   };
 }
 
@@ -214,9 +217,9 @@ export const homeStructuredData = {
       "@id": `${siteUrl}#website`,
       url: siteUrl,
       name: siteName,
-      alternateName: "Shashank Shinde",
+      alternateName: authorName,
       publisher: { "@id": person["@id"] },
-      inLanguage: "en-IN",
+      inLanguage: siteLanguage,
     },
     {
       "@type": "WebPage",
@@ -242,7 +245,7 @@ export const profileStructuredData = {
   mainEntity: person,
 };
 
-export function pageStructuredData(path: PortfolioPath, type = "WebPage") {
+export function pageStructuredData(path: PortfolioPath, type: "WebPage" | "CollectionPage" | "ContactPage" = "WebPage") {
   const page = pages[path];
   const url = new URL(path, siteUrl).href;
   return {
@@ -253,7 +256,7 @@ export function pageStructuredData(path: PortfolioPath, type = "WebPage") {
     name: page.title,
     description: page.description,
     isPartOf: { "@id": `${siteUrl}#website` },
-    inLanguage: "en-IN",
+    inLanguage: siteLanguage,
   };
 }
 

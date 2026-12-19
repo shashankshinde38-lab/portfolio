@@ -1,16 +1,18 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import SiteHeader from "@/web/components/SiteHeader/SiteHeader";
 import SiteFooter from "@/web/components/SiteFooter/SiteFooter";
-import AbilityCard3D from "@/web/components/AbilityCard3D/AbilityCard3D";
-import MultiStepContactOverlay from "@/web/components/MultiStepContact/MultiStepContactOverlay";
 import SpecialtyProjectShowcase from "./SpecialtyProjectShowcase";
 import JsonLd from "@/web/seo/JsonLd";
 import { breadcrumbStructuredData, siteUrl, type PortfolioPath } from "@/web/seo/site";
 import "./SpecialtyLayout.css";
+
+const AbilityCard3D = dynamic(() => import("@/web/components/AbilityCard3D/AbilityCard3D"));
+const MultiStepContactOverlay = dynamic(() => import("@/web/components/MultiStepContact/MultiStepContactOverlay"));
 
 interface SpecialtyLayoutProps {
   disciplineNumber: string;
@@ -33,8 +35,9 @@ export default function SpecialtyLayout({
   breadcrumbs,
   children,
 }: SpecialtyLayoutProps) {
-  const [isCardOpen, setIsCardOpen] = useState(false);
-  const [isContactOpen, setIsContactOpen] = useState(false);
+  // Mount each dialog on its first open so reopening retains the existing state.
+  const [isCardOpen, setIsCardOpen] = useState<boolean | null>(null);
+  const [isContactOpen, setIsContactOpen] = useState<boolean | null>(null);
 
   return (
     <div className="specialty-page-root">
@@ -106,10 +109,14 @@ export default function SpecialtyLayout({
       </main>
 
       {/* 3D Ability Card Modal */}
-      <AbilityCard3D isOpen={isCardOpen} onClose={() => setIsCardOpen(false)} />
+      {isCardOpen !== null && (
+        <AbilityCard3D isOpen={isCardOpen} onClose={() => setIsCardOpen(false)} />
+      )}
 
       {/* 5-Step Contact Overlay */}
-      <MultiStepContactOverlay isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
+      {isContactOpen !== null && (
+        <MultiStepContactOverlay isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
+      )}
 
       {/* Site Footer */}
       <SiteFooter onOpenContact={() => setIsContactOpen(true)} />

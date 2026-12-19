@@ -45,6 +45,14 @@ for (const address of urls) {
     assert.ok(schema.some((item) => item["@type"] === "FAQPage"));
     assert.ok(html.includes('href="/qa-lab"') && html.includes('href="/projects"'));
   }
+  if (url.pathname === "/projects") {
+    const listing = schema.find((item) => item["@type"] === "CollectionPage");
+    assert.equal(listing?.mainEntity?.["@type"], "ItemList");
+    assert.deepEqual(
+      listing.mainEntity.itemListElement.map((item) => item.url).sort(),
+      urls.filter((entry) => new URL(entry).pathname.startsWith("/projects/")).sort(),
+    );
+  }
   if (url.pathname.startsWith("/projects/")) {
     assert.ok(schema.some((item) => item["@type"] === "Article" && item.url === address), address);
     assert.ok(schema.some((item) => item["@type"] === "BreadcrumbList"), address);
