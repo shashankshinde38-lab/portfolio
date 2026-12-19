@@ -25,6 +25,7 @@ const hasNoindex = (value) => /\b(?:noindex|none)\b/i.test(value ?? "");
 const matchesUrl = (values, url) => values.length === 1 && URL.canParse(values[0]) && new URL(values[0]).href === url.href;
 const sameOriginAssets = new Set();
 const sameOriginLinks = new Set();
+const socialImages = new Set();
 const titles = new Set();
 const descriptions = new Set();
 
@@ -78,6 +79,7 @@ async function auditPage(url) {
   titles.add(title[0]);
   descriptions.add(descriptionsForPage[0]);
 
+  const outgoingLinks = new Set();
   for (const [value, set] of [
     ...images.map((src) => [src, sameOriginAssets]),
     ...links.filter((tag) => /^(?:icon|apple-touch-icon|manifest)$/.test(tag.rel)).map(({ href }) => [href, sameOriginAssets]),
@@ -88,7 +90,12 @@ async function auditPage(url) {
     const reference = new URL(value.replaceAll("&amp;", "&"), url);
     if (reference.origin === canonicalOrigin && !reference.pathname.startsWith("/api/")) {
       set.add(reference.pathname);
+      if (set === sameOriginLinks && reference.pathname !== path) outgoingLinks.add(reference.pathname);
     }
+  }
+  for (const image of images.filter((src) => URL.canParse(src))) {
+    const address = new URL(image);
+    if (address.origin === canonicalOrigin) socialImages.add(address.pathname);
   }
 
   report.pages.push({
@@ -96,6 +103,7 @@ async function auditPage(url) {
     title: title[0], description: descriptionsForPage[0], canonical: canonical[0],
     headings, robots: indexes.filter(Boolean), socialImage: images[0],
     socialType: meta("og:type", "property")[0], twitterCard: twitter[0], graphTypes,
+    outgoingLinks: [...outgoingLinks],
   });
 }
 
@@ -130,6 +138,23 @@ try {
     }
   }
 
+  const pageByPath = new Map(report.pages.map((page) => [page.path, page]));
+  const depths = new Map([["/", 0]]);
+  const queue = ["/"];
+  for (const from of queue) {
+    for (const to of pageByPath.get(from)?.outgoingLinks ?? []) {
+      if (!sitemapPaths.has(to) || depths.has(to)) continue;
+      depths.set(to, depths.get(from) + 1);
+      queue.push(to);
+    }
+  }
+  for (const page of report.pages) {
+    page.incomingLinks = report.pages.reduce((count, source) =>
+      count + Number(source.outgoingLinks.includes(page.path)), 0);
+    page.depthFromHome = depths.get(page.path) ?? null;
+    if (page.depthFromHome === null) problem(page.path, "Sitemap page is unreachable from the homepage through initial HTML links");
+  }
+
   await checkEndpoint("/robots.txt", 200, async (res) => {
     const robots = await res.text();
     const groups = robots.split(/\r?\n\s*\r?\n/);
@@ -148,7 +173,8 @@ try {
 
   for (const path of [...sameOriginAssets, ...sameOriginLinks]) {
     if (sitemapPaths.has(path) || report.endpoints.some((endpoint) => endpoint.path === path)) continue;
-    await checkEndpoint(path, 200);
+    const validate = socialImages.has(path) ? (res) => res.headers.get("content-type")?.startsWith("image/") : undefined;
+    await checkEndpoint(path, 200, validate);
   }
 } catch (error) {
   problem(target, error.message);

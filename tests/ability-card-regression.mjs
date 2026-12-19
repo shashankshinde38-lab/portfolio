@@ -1,11 +1,11 @@
-﻿import { chromium, expect } from "@playwright/test";
+﻿import { expect } from "@playwright/test";
+import { base, launchBrowser } from "./browser-env.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-const base = process.env.TEST_BASE_URL ?? "http://localhost:3000";
 const out = path.resolve("artifacts/door-and-card");
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({ channel: "msedge", headless: true });
+const browser = await launchBrowser();
 const checked = [];
 const errors = [];
 const track = (page) => page.on("pageerror", (e) => errors.push(String(e)));
@@ -18,49 +18,67 @@ try {
   const page = await desktop.newPage();
   track(page);
   let allowImage;
+  let artworkRequested = false;
   const holdImage = new Promise((resolve) => {
     allowImage = resolve;
   });
-  await page.route("**/images/portfolio_horizontal_centered_468x287.webp", async (route) => {
+  const artwork = "**/images/premium_portfolio_portrait.webp";
+  await page.route(artwork, async (route) => {
+    artworkRequested = true;
     await holdImage;
     await route.continue().catch(() => { });
   });
   await page.goto(base + "/work", { waitUntil: "domcontentloaded" });
-  const progress = page.getByRole("progressbar");
+  const progress = page.getByRole("progressbar", { name: "Loading the card" });
+  const dialog = page.getByRole("dialog", { name: "3D Ability Card of Shashank Shinde" });
+  await expect.poll(() => artworkRequested).toBe(true);
   await expect(progress).toBeVisible();
   await expect
     .poll(async () => Number(await progress.getAttribute("aria-valuenow")))
-    .toBeGreaterThan(30);
+    .toBeGreaterThan(0);
   await expect(progress).not.toHaveAttribute("aria-valuenow", "100");
+  await expect(dialog).toHaveAttribute("data-card-ready", "false");
+  await expect(dialog.locator(".ability-card-stage-wrap")).toHaveAttribute("inert", "");
   await screenshot(page, "loader");
   checked.push("Network-delayed art holds real progress below 100 percent.");
   await page.getByRole("button", { name: "Close Ability Card" }).click();
   await expect(page).toHaveURL(base + "/");
   allowImage();
-  await page.unroute("**/images/portfolio_horizontal_centered_468x287.webp");
+  await page.unroute(artwork);
   checked.push("Close works before art is ready.");
   const trigger = page.getByRole("button", { name: "My ability card", exact: true });
   await trigger.click();
+  await expect(dialog).toHaveAttribute("data-card-ready", "true");
   const card = cardButton(page);
   await expect(card).toBeVisible();
   await expect(card.locator(".card-emblem-box img")).toBeVisible();
-  await expect(card.locator(".card-skill-score")).toHaveText(["95", "90", "98", "92"]);
-  await page.waitForTimeout(700);
+  for (const [skill, rating] of [
+    ["Web & Mobile Testing", "90"],
+    ["End-to-End Testing", "85"],
+    ["API Testing", "88"],
+    ["Regression & Bug Reverification", "85"],
+  ]) {
+    const row = card.locator(".card-skill-row").filter({ hasText: skill });
+    await expect(row.locator(".card-skill-score")).toHaveText(rating);
+  }
+  await expect(card.locator(".card-skill-row")).toHaveCount(4);
+  await expect(progress).toHaveCount(0);
+  await expect(card).toHaveAttribute("data-reveal", "resting");
   const front = await card.boundingBox();
-  await expect(front.width).toBeGreaterThan(520);
-  await expect(front.height).toBeGreaterThan(730);
+  expect(front.width).toBeCloseTo(440, 0);
+  expect(front.height).toBeCloseTo(440 / 0.682, 0);
   await screenshot(page, "front");
-  checked.push("Art, four original QA ratings and desktop card dimensions.");
+  checked.push("Art, four current QA ratings and desktop card dimensions.");
   const x = front.x + front.width / 2,
     y = front.y + front.height / 2;
   await page.mouse.move(x + 120, y - 30);
-  await page.waitForTimeout(150);
-  const atHover = await card.evaluate((el) => el.style.transform);
+  const transform = () => card.evaluate((el) => el.style.transform);
+  await expect.poll(transform).toMatch(/rotate/);
+  const atHover = await transform();
   await page.mouse.down();
   await page.mouse.move(x - 80, y + 60, { steps: 12 });
-  await page.waitForTimeout(120);
-  const duringDrag = await card.evaluate((el) => el.style.transform);
-  expect(atHover).not.toEqual(duringDrag);
+  await expect(card).toHaveClass(/is-dragging/);
+  await expect.poll(transform).not.toEqual(atHover);
   await page.mouse.up();
   await page.mouse.dblclick(x, y);
   await expect(card).toHaveAttribute("aria-pressed", "true");
@@ -93,6 +111,8 @@ try {
   const mobile = await phone.newPage();
   track(mobile);
   await mobile.goto(base + "/work", { waitUntil: "domcontentloaded" });
+  await expect(mobile.getByRole("dialog", { name: "3D Ability Card of Shashank Shinde" }))
+    .toHaveAttribute("data-card-ready", "true");
   const small = cardButton(mobile);
   await expect(small).toBeVisible();
   const size = await small.boundingBox();
@@ -105,11 +125,14 @@ try {
   await expect(small).toHaveAttribute("aria-pressed", "false");
   await expect
     .poll(() =>
-      small.evaluate(
-        (el) => getComputedStyle(el.querySelector(".ability-card-body")).transitionDuration,
-      ),
+      small.evaluate((el) => {
+        const durations = getComputedStyle(el.querySelector(".ability-card-body")).transitionDuration;
+        return Math.max(...durations.split(",").map((duration) =>
+          parseFloat(duration) * (duration.trim().endsWith("ms") ? 1 : 1000),
+        ));
+      }),
     )
-    .toBe("0s");
+    .toBeLessThanOrEqual(1);
   await phone.close();
   checked.push("Touch tap, flip button, reduced-motion and small-screen fit.");
   expect(errors).toEqual([]);

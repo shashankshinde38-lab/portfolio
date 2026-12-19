@@ -1,13 +1,131 @@
-﻿import {chromium,expect} from '@playwright/test';import fs from 'node:fs/promises';import path from 'node:path';
-const base='http://localhost:3000',out=path.resolve('artifacts/reference-upgrade/local');const browser=await chromium.launch({channel:'msedge',headless:true});const context=await browser.newContext({viewport:{width:1440,height:900}});await context.addInitScript(()=>{sessionStorage.setItem('ss_intro_viewed','true')});const page=await context.newPage();const checks=[],errors=[];page.on('pageerror',e=>errors.push(String(e)));async function check(name,fn){try{await fn();checks.push({name,status:'pass'});console.log('PASS '+name);}catch(e){checks.push({name,status:'fail',error:String(e)});console.log('FAIL '+name+': '+String(e).slice(0,250));}}
-await page.goto(base+'/qa-lab');await page.waitForTimeout(700);
-await check('QA lab pointer pan and inertia',async()=>{const canvas=page.locator('.qa-lab-canvas'),start=await canvas.evaluate(e=>e.style.transform);await page.mouse.move(600,700);await page.mouse.down();await page.mouse.move(850,650,{steps:8});await page.mouse.up();const immediate=await canvas.evaluate(e=>e.style.transform);await page.waitForTimeout(150);const after=await canvas.evaluate(e=>e.style.transform);expect(immediate).not.toBe(start);expect(after).not.toBe(immediate);await page.screenshot({path:path.join(out,'qa-lab-canvas.png')});});
-await check('QA lab list, filter, keyboard inspector and focus return',async()=>{await page.getByRole('button',{name:'List view',exact:true}).click();expect(await page.locator('.qa-artifact-card:visible').count()).toBe(8);await page.getByRole('button',{name:'API & CONTRACTS',exact:true}).click();expect(await page.locator('.qa-artifact-card:visible').count()).toBe(2);const card=page.locator('.qa-artifact-card:visible').first();await card.focus();await page.keyboard.press('Enter');const dialog=page.getByRole('dialog',{name:'QA artifact inspector'});await expect(dialog).toBeVisible();await page.keyboard.press('Tab');expect(await dialog.evaluate(e=>e.contains(document.activeElement))).toBe(true);await page.screenshot({path:path.join(out,'qa-lab-inspector.png')});await page.keyboard.press('Escape');await expect(card).toBeFocused();});
-const reduced=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',isMobile:true,hasTouch:true});const touch=await reduced.newPage();await touch.goto(base+'/#doors');await touch.waitForTimeout(600);
-const routes=['automation-testing','mobile-testing','manual-testing','api-testing','performance-testing'];
-for(let i=0;i<5;i++)await check('keyboard door '+routes[i]+' and browser Back',async()=>{await touch.locator('.doorway').nth(i).scrollIntoViewIfNeeded();await touch.locator('.doorway').nth(i).focus();await touch.keyboard.press('Enter');await touch.waitForURL('**/'+routes[i]);await touch.goBack();await touch.waitForURL('**/#doors');await touch.waitForTimeout(600);await expect(touch.locator('.doorway').nth(i)).toBeFocused();});
-await check('coarse pointer uses phone scrolling and manual desktop document fallback',async()=>{await touch.goto(base+'/automation-testing');await touch.waitForTimeout(400);expect(await touch.locator('.lp-scene').first().getAttribute('data-scrub')).toBe('false');expect(await touch.locator('.lp-screen-scroll').first().evaluate(e=>getComputedStyle(e).overflowY)).toBe('auto');});
-await check('reduced-motion lab defaults to accessible list',async()=>{await touch.goto(base+'/qa-lab');await touch.waitForTimeout(400);await expect(touch.locator('.qa-lab-viewport')).toHaveClass(/is-linear/);expect(await touch.locator('.qa-artifact-card:visible').count()).toBe(8);await touch.screenshot({path:path.join(out,'qa-lab-mobile-list.png')});});
-await check('standalone preview inherits saved theme',async()=>{await page.goto(base);await page.getByRole('button',{name:'Switch to Dark Mode',exact:true}).click();await page.goto(base+'/qa-doors/index.html');expect(await page.locator('html').getAttribute('data-mode')).toBe('dark');});
-await check('skip link targets original subpage main',async()=>{await page.goto(base+'/about');const skip=page.getByRole('link',{name:'Skip to content',exact:true}).first();await skip.focus();await page.keyboard.press('Enter');expect(await page.locator('main').evaluate(e=>e===document.activeElement)).toBe(true);});
-await context.close();await reduced.close();await browser.close();await fs.writeFile(path.join(out,'extended-regression.json'),JSON.stringify({checks,errors},null,2));if(checks.some(c=>c.status==='fail')||errors.length)process.exitCode=1;
+﻿import { expect } from "@playwright/test";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { base, launchBrowser } from "./browser-env.mjs";
+
+const out = path.resolve("artifacts/reference-upgrade/local");
+await mkdir(out, { recursive: true });
+const browser = await launchBrowser();
+const checks = [], errors = [];
+const track = (page) => page.on("pageerror", (error) => errors.push(String(error)));
+const shot = (page, name) => page.screenshot({ path: path.join(out, name + ".png") });
+async function check(name, fn) {
+  try {
+    await fn();
+    checks.push({ name, status: "pass" });
+    console.log("PASS", name);
+  } catch (error) {
+    checks.push({ name, status: "fail", error: String(error) });
+    console.error("FAIL", name, String(error));
+  }
+}
+
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+  track(page);
+  await page.goto(base + "/qa-lab");
+  const lab = page.getByRole("region", { name: "Interactive QA Lab" });
+  await check("QA Lab supports pointer pan, zoom, and reset", async () => {
+    const canvas = lab.getByRole("region", { name: /^Evidence canvas/ });
+    await lab.getByRole("button", { name: "Zoom in" }).click();
+    await expect(lab.getByLabel("Zoom level")).not.toHaveText("100%");
+    await expect(canvas).toBeVisible();
+    const position = () => canvas.evaluate(e => [e.scrollLeft, e.scrollTop]);
+    const start = await position();
+    const bounds = await canvas.boundingBox();
+    const x = bounds.x + bounds.width * 0.6, y = bounds.y + bounds.height * 0.55;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 180, y - 85, { steps: 8 });
+    await expect(canvas).toHaveAttribute("data-dragging", "true");
+    await expect.poll(position).not.toEqual(start);
+    await page.mouse.up();
+    await expect(canvas).toHaveAttribute("data-dragging", "false");
+    await shot(page, "qa-lab-canvas");
+    await lab.getByRole("button", { name: "Reset view" }).click();
+    await expect(lab.getByLabel("Zoom level")).toHaveText("100%");
+  });
+  await check("QA Lab list, filter, keyboard inspector, and focus return", async () => {
+    await lab.getByRole("button", { name: "List view", exact: true }).click();
+    const artifacts = lab.getByRole("region", { name: "Artifact list" });
+    await expect(artifacts.getByRole("article")).toHaveCount(8);
+    const api = lab.getByRole("group", { name: "Filter artifacts" }).getByRole("button", { name: "API & contracts", exact: true });
+    await api.click();
+    await expect(api).toHaveAttribute("aria-pressed", "true");
+    await expect(artifacts.getByRole("article")).toHaveCount(2);
+    const inspect = artifacts.getByRole("button", { name: /^Inspect / }).first();
+    const title = (await inspect.getAttribute("aria-label")).replace(/^Inspect /, "");
+    await inspect.focus();
+    await inspect.press("Enter");
+    const dialog = page.getByRole("dialog", { name: title });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Tab");
+    expect(await dialog.evaluate(e => e.contains(document.activeElement))).toBe(true);
+    await shot(page, "qa-lab-inspector");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(inspect).toBeFocused();
+  });
+
+  const mobileOptions = {
+    viewport: { width: 390, height: 844 }, reducedMotion: "reduce", isMobile: true, hasTouch: true,
+  };
+  for (const [id, route] of [
+    ["automation", "automation-testing"], ["mobile", "mobile-testing"], ["manual", "manual-testing"],
+    ["api", "api-testing"], ["performance", "performance-testing"],
+  ]) {
+    await check("keyboard door " + route + " and browser Back", async () => {
+      const doorPage = await browser.newPage(mobileOptions);
+      track(doorPage);
+      try {
+        await doorPage.goto(base + "/#doors");
+        const door = doorPage.locator(`#doors [data-door="${id}"] button`);
+        await door.scrollIntoViewIfNeeded();
+        await door.focus();
+        await door.press("Enter");
+        await expect(doorPage).toHaveURL(base + "/" + route);
+        await doorPage.goBack();
+        await expect(doorPage).toHaveURL(base + "/#doors");
+        await expect(door).toBeFocused();
+      } finally {
+        await doorPage.close();
+      }
+    });
+  }
+  const touch = await browser.newPage(mobileOptions);
+  track(touch);
+  await check("coarse pointer and reduced motion retain readable scroll controls", async () => {
+    await touch.goto(base + "/automation-testing");
+    const card = touch.locator("[data-project-card]").first();
+    const screen = card.getByRole("region", { name: /scrollable monitor screen/i });
+    await expect(card).toHaveCSS("position", "relative");
+    await expect(screen).toHaveCSS("overflow-y", "auto");
+    await card.getByRole("button", { name: /Scroll .* screen down/i }).tap();
+    await expect.poll(() => screen.evaluate(e => e.scrollTop)).toBeGreaterThan(0);
+  });
+  await check("reduced-motion QA Lab defaults to the accessible list", async () => {
+    await touch.goto(base + "/qa-lab");
+    await expect(touch.getByRole("region", { name: "Artifact list" }).getByRole("article")).toHaveCount(8);
+    await expect(touch.getByRole("region", { name: /^Evidence canvas/ })).toHaveCount(0);
+    await shot(touch, "qa-lab-mobile-list");
+  });
+  await check("standalone preview inherits saved theme", async () => {
+    await page.goto(base);
+    const dark = page.getByRole("button", { name: "Switch to Dark Mode", exact: true });
+    if (await dark.isVisible()) await dark.click();
+    await expect(page.locator("html")).toHaveClass(/dark-theme/);
+    await page.goto(base + "/qa-doors/index.html");
+    await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+  });
+  await check("skip link targets the subpage main", async () => {
+    await page.goto(base + "/about");
+    const skip = page.getByRole("link", { name: "Skip to content", exact: true }).first();
+    await skip.focus();
+    await skip.press("Enter");
+    await expect(page.getByRole("main")).toBeFocused();
+  });
+} finally {
+  await browser.close();
+  await writeFile(path.join(out, "extended-regression.json"), JSON.stringify({ checks, errors }, null, 2));
+}
+if (checks.some(c => c.status === "fail") || errors.length) process.exitCode = 1;

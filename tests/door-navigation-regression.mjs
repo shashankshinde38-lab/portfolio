@@ -1,13 +1,14 @@
-import { chromium, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { base, launchBrowser } from "./browser-env.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
-const base = process.env.TEST_BASE_URL ?? "http://localhost:3000";
 const out = path.resolve("artifacts/door-and-card");
 await fs.mkdir(out, { recursive: true });
-const browser = await chromium.launch({ channel: "msedge", headless: true });
+const browser = await launchBrowser();
 const checks = [],
   errors = [],
   traces = {};
+const recordings = new WeakMap();
 const newPage = async (options = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 1500, height: 900 }, ...options });
   await ctx.addInitScript(() => {
@@ -15,6 +16,10 @@ const newPage = async (options = {}) => {
     localStorage.setItem("theme", "light");
   });
   const p = await ctx.newPage();
+  await p.exposeFunction("captureDoorSample", (id, sample) => {
+    const recording = recordings.get(p);
+    if (recording?.id === id) recording.samples.push(sample);
+  });
   p.on("pageerror", (err) => errors.push(err.message));
   return p;
 };
@@ -25,15 +30,16 @@ const check = async (name, fn) => {
 };
 const header = (p, href) => p.locator('.header-nav-desktop a[href="' + href + '"]');
 const stage = (p) => p.locator("dialog.specialty-door-navigation");
-const arm = async (p) =>
-  p.evaluate(() => {
-    window.doorSamples = [];
-    let last = 0;
+let nextRecording = 0;
+async function arm(p) {
+  const recording = { id: ++nextRecording, samples: [] };
+  recordings.set(p, recording);
+  await p.evaluate((id) => {
+    cancelAnimationFrame(window.doorRecorder);
     const sample = (time) => {
       const scene = document.querySelector("#navigation-doors");
-      if (scene && time - last > 30) {
-        last = time;
-        window.doorSamples.push({
+      if (scene) {
+        window.captureDoorSample(id, {
           time,
           path: location.pathname,
           flight: !!document.querySelector(".qa-doors-flight"),
@@ -45,17 +51,18 @@ const arm = async (p) =>
               center: Math.round(b.x + b.width / 2),
             };
           }),
-        });
+        }).catch(() => { /* The document may unload after a frame has been sampled. */ });
       }
       window.doorRecorder = requestAnimationFrame(sample);
     };
     window.doorRecorder = requestAnimationFrame(sample);
-  });
-const read = async (p) =>
-  p.evaluate(() => {
-    cancelAnimationFrame(window.doorRecorder);
-    return window.doorSamples;
-  });
+  }, recording.id);
+}
+const samples = (p) => recordings.get(p).samples;
+async function read(p) {
+  await p.evaluate(() => cancelAnimationFrame(window.doorRecorder));
+  return [...samples(p)];
+}
 const arrived = async (p, href) => {
   await p.waitForURL((u) => u.pathname === href, { timeout: 35000 });
   await expect(stage(p)).toHaveCount(0, { timeout: 6000 });
@@ -73,6 +80,7 @@ try {
       const bounds = await stage(page).boundingBox();
       expect(Math.round(bounds.width)).toBe(1500);
       expect(Math.round(bounds.height)).toBe(900);
+      await expect.poll(() => samples(page).some(f => f.flight && f.path === "/"), { timeout: 10000 }).toBe(true);
       await arrived(page, "/automation-testing");
       const t = (traces.home = await read(page));
       expect(t.some((f) => f.path === "/" && f.doors[0].open > 0.7)).toBeTruthy();
@@ -86,17 +94,11 @@ try {
       const count = await page.evaluate(() => history.length);
       await header(page, "/manual-testing").click();
       await expect(stage(page)).toBeVisible();
-      await page.waitForFunction(
-        () => window.doorSamples.some((f) => f.doors[0].open > 0.4 && f.doors[0].open < 0.9),
-        null,
-        { timeout: 10000 },
-      );
+      await expect.poll(() => samples(page).some(f => f.doors[0].open > 0.4 && f.doors[0].open < 0.9), {
+        timeout: 10000,
+      }).toBe(true);
       await page.screenshot({ path: path.join(out, "switch-closing-automation.png") });
-      await page.waitForFunction(
-        () => window.doorSamples.some((f) => f.doors[2].open > 0.45),
-        null,
-        { timeout: 10000 },
-      );
+      await expect.poll(() => samples(page).some(f => f.doors[2].open > 0.45), { timeout: 10000 }).toBe(true);
       await page.screenshot({ path: path.join(out, "switch-opening-manual.png") });
       await arrived(page, "/manual-testing");
       const t = (traces.switch = await read(page));
@@ -178,8 +180,8 @@ try {
       });
       const chosen = page.locator('#doors [data-door="manual"] button');
       await chosen.click();
+      const geometry = (traces.homeClone = await page.waitForFunction(() => window.doorCloneGeometry).then(handle => handle.jsonValue()));
       await arrived(page, "/manual-testing");
-      const geometry = (traces.homeClone = await page.evaluate(() => window.doorCloneGeometry));
       expect(geometry).toBeTruthy();
       for (const key of ["x", "y", "width", "height"])
         expect(Math.abs(geometry.from[key] - geometry.to[key])).toBeLessThan(1);

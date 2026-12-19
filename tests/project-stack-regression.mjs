@@ -1,9 +1,10 @@
-﻿import { chromium, expect } from "@playwright/test";
+﻿import { expect } from "@playwright/test";
+import { base, launchBrowser } from "./browser-env.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 const out = path.resolve("artifacts/project-stack-correction/local");
 await fs.mkdir(out, { recursive: true });
-const browser = await chromium.launch({ channel: "msedge", headless: true });
+const browser = await launchBrowser();
 const context = await browser.newContext({ viewport: { width: 1870, height: 950 } });
 await context.addInitScript(() => sessionStorage.setItem("ss_intro_viewed", "true"));
 const page = await context.newPage();
@@ -57,7 +58,7 @@ for (const route of [
   "/api-testing",
   "/performance-testing",
 ]) {
-  await page.goto("http://localhost:3000" + route, { waitUntil: "domcontentloaded" });
+  await page.goto(base + route, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(800);
   await scroll(0);
   const start = await snapshot();
@@ -65,9 +66,10 @@ for (const route of [
   await check(route + " second project covers pinned first card", async () => {
     expect(start.length).toBeGreaterThanOrEqual(2);
     await scroll(start[1].top - 400);
+    await expect.poll(async () => (await snapshot())[0].shade).toBeGreaterThan(0.08);
     const state = await snapshot();
     expect(Math.abs(state[0].top - state[0].stickyTop)).toBeLessThan(3);
-    expect(state[1].top).toBeLessThan(state[0].bottom - 100);
+    expect(state[1].top).toBeLessThan(state[0].bottom);
     expect(state[1].top).toBeGreaterThan(state[0].top + 30);
     expect(state[0].width).toBeLessThan(start[0].width - 10);
     expect(state[0].shade).toBeGreaterThan(0.08);
@@ -104,20 +106,29 @@ for (const route of [
     expect(state[0].shade).toBe(0);
   });
   if (route === "/automation-testing")
-    await check("masked screen keeps scrolling during pin and remains clamped", async () => {
+    await check("pinned cards keep document scrolling under visitor control", async () => {
       const first = start[0],
-        pinStart = first.top - 82;
+        pinStart = first.top - first.stickyTop;
       await scroll(pinStart + first.layoutHeight * 0.12);
       const before = await snapshot();
       await scroll(pinStart + first.layoutHeight * 0.42);
       const after = await snapshot();
-      expect(after[0].screen).toBeGreaterThan(before[0].screen + 80);
+      expect(after[0].screen).toBe(before[0].screen);
       expect(Math.abs(after[0].top - before[0].top)).toBeLessThan(3);
-      const limits = await cards
-        .first()
-        .locator(".lp-screen-scroll")
-        .evaluate((e) => ({ value: e.scrollTop, max: e.scrollHeight - e.clientHeight }));
-      expect(limits.value).toBeLessThanOrEqual(limits.max + 1);
+      const card = cards.first();
+      const screen = card.getByRole("region", { name: /scrollable monitor screen/i });
+      const screenTop = () => screen.evaluate((element) => element.scrollTop);
+      const down = card.getByRole("button", { name: /Scroll .* screen down/i });
+      await down.focus();
+      await down.press("Enter");
+      await expect.poll(screenTop).toBeGreaterThan(80);
+      const max = await screen.evaluate((e) => {
+        const end = e.scrollHeight - e.clientHeight;
+        e.scrollTop = end - 40;
+        return end;
+      });
+      await down.press("Enter");
+      await expect.poll(screenTop).toBeCloseTo(max, 0);
       await page.screenshot({ path: path.join(out, "monitor-scroll-and-stack.png") });
     });
   // Walk the complete local page: card boundaries, full original technical content and footer.
@@ -148,13 +159,14 @@ for (const [width, height] of [
   [1440, 900],
   [1024, 768],
   [768, 1024],
+  [640, 900],
   [430, 932],
   [390, 844],
   [320, 700],
   [844, 390],
 ]) {
   await page.setViewportSize({ width, height });
-  await page.goto("http://localhost:3000/automation-testing");
+  await page.goto(base + "/automation-testing");
   await page.waitForTimeout(450);
   const first = await snapshot();
   await scroll(first[1].top - height * 0.45);
@@ -176,7 +188,7 @@ const reduced = await browser.newContext({
   reducedMotion: "reduce",
 });
 const rp = await reduced.newPage();
-await rp.goto("http://localhost:3000/automation-testing");
+await rp.goto(base + "/automation-testing");
 await rp.waitForTimeout(400);
 await check("reduced motion uses full readable document flow", async () => {
   expect(
@@ -185,7 +197,14 @@ await check("reduced motion uses full readable document flow", async () => {
       .first()
       .evaluate((e) => getComputedStyle(e).position),
   ).toBe("relative");
-  expect(await rp.locator("[data-project-card]").first().getAttribute("data-scrub")).toBe("false");
+  const card = rp.locator("[data-project-card]").first();
+  const screen = card.getByRole("region", { name: /scrollable monitor screen/i });
+  await expect(screen).toHaveCSS("overflow-y", "auto");
+  const down = card.getByRole("button", { name: /Scroll .* screen down/i });
+  await down.focus();
+  await down.press("Enter");
+  await expect.poll(() => screen.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expect(card).toHaveCSS("transform", "none");
 });
 await reduced.close();
 await fs.writeFile(

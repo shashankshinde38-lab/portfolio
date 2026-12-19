@@ -1,7 +1,7 @@
-﻿import { chromium, expect } from "@playwright/test";
+﻿import { expect } from "@playwright/test";
+import { base, launchBrowser } from "./browser-env.mjs";
 
-const base = process.env.TEST_BASE_URL ?? "http://localhost:3000";
-const browser = await chromium.launch({ channel: "msedge" });
+const browser = await launchBrowser();
 const cases = [
   { width: 320, height: 862, theme: "dark", inline: true },
   { width: 320, height: 568, theme: "light", inline: false },
@@ -26,6 +26,12 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: "reduce" });
     try {
       const page = await context.newPage();
+      await page.addInitScript(() => {
+        window.enquiryAnalytics = [];
+        window.addEventListener("portfolio_analytics", (event) => {
+          if (event.detail.event === "contact_submit_success") window.enquiryAnalytics.push(event.detail);
+        });
+      });
       let received;
       let allowResponse;
       const responseReady = new Promise((resolve) => { allowResponse = resolve; });
@@ -84,6 +90,11 @@ try {
         await expect(form.getByRole("heading", { name: "Enquiry Received Successfully!" })).toBeVisible();
         expect(received.email).toBe(email);
         expect(received.message).toContain(message);
+        const success = await page.evaluate(() => window.enquiryAnalytics);
+        expect(success).toEqual([{
+          event: "contact_submit_success",
+          data: { location: inline ? "contact_page" : "contact_overlay", reasonCategory: "freelance-qa" },
+        }]);
         console.log("PASS", inline ? "contact page" : "overlay", width + "x" + height, theme);
       } finally {
         allowResponse();

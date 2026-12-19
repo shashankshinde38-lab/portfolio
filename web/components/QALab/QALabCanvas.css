@@ -171,6 +171,13 @@
   color: white;
 }
 
+@media (min-width: 1200px) and (max-width: 2200px) {
+  .qa-lab-header {
+    /* Keep the lab controls clear of the fixed header's hanging theme switch. */
+    padding-inline-end: max(var(--lab-gap), env(safe-area-inset-right), calc((100vw - var(--reference-width)) / 2 + 13px), 60px);
+  }
+}
+
 .qa-lab-filters {
   grid-column: 1 / -1;
   display: flex;

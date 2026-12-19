@@ -2,6 +2,8 @@ name: Portfolio search checks
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "23 1 * * 1"
@@ -13,7 +15,7 @@ jobs:
   build:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -29,9 +31,22 @@ jobs:
       - run: npm run build
       - run: node scripts/verify_built_html.js
       - run: node --test tests/security-contract.test.mjs tests/whatsapp-client.test.mjs tests/favicon-branding.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Check the production build in Chromium
+        env:
+          TEST_BASE_URL: http://127.0.0.1:3000
+          SEO_TEST_ORIGIN: http://127.0.0.1:3000
+        run: |
+          npm run start -- -H 127.0.0.1 -p 3000 > /tmp/portfolio-next.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 "$TEST_BASE_URL/" > /dev/null
+          node scripts/crawl_routes.mjs
+          node --test tests/admin-flow.test.mjs
+          npm run test:browser
 
   production:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
