@@ -50,21 +50,24 @@ try {
   await trigger.click();
   await expect(dialog).toHaveAttribute("data-card-ready", "true");
   const card = cardButton(page);
+  const stage = dialog.locator(".ability-card-stage");
   await expect(card).toBeVisible();
-  await expect(card.locator(".card-emblem-box img")).toBeVisible();
+  await expect(card.getByRole("heading")).toHaveCount(0);
+  await expect(stage.getByRole("heading", { name: "Shashank Shinde" })).toBeVisible();
+  await expect(stage.getByRole("img", { name: "Professional portrait of Shashank Shinde" })).toBeVisible();
   for (const [skill, rating] of [
     ["Web & Mobile Testing", "90"],
     ["End-to-End Testing", "85"],
     ["API Testing", "88"],
     ["Regression & Bug Reverification", "85"],
   ]) {
-    const row = card.locator(".card-skill-row").filter({ hasText: skill });
+    const row = stage.locator(".card-skill-row").filter({ hasText: skill });
     await expect(row.locator(".card-skill-score")).toHaveText(rating);
   }
-  await expect(card.locator(".card-skill-row")).toHaveCount(4);
+  await expect(stage.locator(".card-skill-row")).toHaveCount(4);
   await expect(progress).toHaveCount(0);
-  await expect(card).toHaveAttribute("data-reveal", "resting");
-  const front = await card.boundingBox();
+  await expect(stage).toHaveAttribute("data-reveal", "resting");
+  const front = await stage.boundingBox();
   expect(front.width).toBeCloseTo(440, 0);
   expect(front.height).toBeCloseTo(440 / 0.682, 0);
   await screenshot(page, "front");
@@ -72,12 +75,12 @@ try {
   const x = front.x + front.width / 2,
     y = front.y + front.height / 2;
   await page.mouse.move(x + 120, y - 30);
-  const transform = () => card.evaluate((el) => el.style.transform);
+  const transform = () => stage.evaluate((el) => el.style.transform);
   await expect.poll(transform).toMatch(/rotate/);
   const atHover = await transform();
   await page.mouse.down();
   await page.mouse.move(x - 80, y + 60, { steps: 12 });
-  await expect(card).toHaveClass(/is-dragging/);
+  await expect(stage).toHaveClass(/is-dragging/);
   await expect.poll(transform).not.toEqual(atHover);
   await page.mouse.up();
   await page.mouse.dblclick(x, y);
@@ -125,8 +128,8 @@ try {
   await expect(small).toHaveAttribute("aria-pressed", "false");
   await expect
     .poll(() =>
-      small.evaluate((el) => {
-        const durations = getComputedStyle(el.querySelector(".ability-card-body")).transitionDuration;
+      mobile.locator(".ability-card-body").evaluate((el) => {
+        const durations = getComputedStyle(el).transitionDuration;
         return Math.max(...durations.split(",").map((duration) =>
           parseFloat(duration) * (duration.trim().endsWith("ms") ? 1 : 1000),
         ));

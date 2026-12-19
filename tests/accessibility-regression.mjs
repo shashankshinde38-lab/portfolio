@@ -27,8 +27,7 @@ try {
         if (route === "/work") {
           const card = page.getByRole("dialog", { name: "3D Ability Card of Shashank Shinde" });
           await expect(card).toHaveAttribute("data-card-ready", "true");
-          await expect(card.getByRole("button", { name: /^3D Ability Card of Shashank Shinde/ }))
-            .toHaveAttribute("data-reveal", "resting");
+          await expect(card.locator(".ability-card-stage")).toHaveAttribute("data-reveal", "resting");
         }
         await page.addScriptTag({ content: axe.source });
         const violations = await page.evaluate(async () => {

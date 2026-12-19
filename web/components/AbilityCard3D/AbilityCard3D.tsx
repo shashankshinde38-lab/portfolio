@@ -549,21 +549,21 @@ function AbilityCardSession({
         handlePointerUp();
       }}
       onPointerCancel={handlePointerUp}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          setIsFlipped((prev) => !prev);
-        }
-      }}
       onDoubleClick={() => {
         if (pointerType.current !== "mouse") return;
         setIsFlipped((prev) => !prev);
       }}
-      role="button"
-      tabIndex={0}
-      aria-label="3D Ability Card of Shashank Shinde. Press Enter or Space to flip."
-      aria-pressed={isFlipped}
     >
+      <button
+        className="ability-card-control"
+        type="button"
+        aria-label="3D Ability Card of Shashank Shinde"
+        aria-pressed={isFlipped}
+        onClick={(event) => {
+          // Pointer gestures are handled by the stage. Native activation handles keyboard and assistive technology.
+          if (event.detail === 0) setIsFlipped((prev) => !prev);
+        }}
+      />
       {/* Fiery burn sweep overlay — appears during reveal only */}
       <div className="ability-burn-sweep" aria-hidden="true" />
       {/* Ember sparks — trail along the burn edge */}

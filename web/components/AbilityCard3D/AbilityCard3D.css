@@ -149,7 +149,7 @@
 }
 
 .ability-close-btn:focus-visible,
-.ability-card-stage:focus-visible,
+.ability-card-control:focus-visible,
 .ability-mobile-flip-btn:focus-visible,
 .ability-flip-pill-btn:focus-visible,
 .ability-expand-pill-btn:focus-visible {
@@ -203,6 +203,16 @@
 
 .ability-card-stage.is-dragging {
   cursor: grabbing;
+}
+
+.ability-card-control {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: inherit;
 }
 
 /* =========================================================================
@@ -1445,7 +1455,7 @@
     border: 1px solid ButtonText;
   }
 
-  .ability-card-stage:focus-visible {
+  .ability-card-control:focus-visible {
     outline: 3px solid Highlight;
   }
 }
