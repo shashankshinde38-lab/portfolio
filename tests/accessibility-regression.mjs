@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import axe from "axe-core";
+import { expect } from "@playwright/test";
 import { base, launchBrowser } from "./browser-env.mjs";
 
 const sitemap = await fetch(base + "/sitemap.xml");
@@ -23,6 +24,12 @@ try {
         const response = await page.goto(base + route, { waitUntil: "domcontentloaded" });
         assert.equal(response?.status(), route === "/missing-portfolio-page-seo-check" ? 404 : 200, route);
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        if (route === "/work") {
+          const card = page.getByRole("dialog", { name: "3D Ability Card of Shashank Shinde" });
+          await expect(card).toHaveAttribute("data-card-ready", "true");
+          await expect(card.getByRole("button", { name: /^3D Ability Card of Shashank Shinde/ }))
+            .toHaveAttribute("data-reveal", "resting");
+        }
         await page.addScriptTag({ content: axe.source });
         const violations = await page.evaluate(async () => {
           const { violations } = await window.axe.run({
