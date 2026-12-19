@@ -30,6 +30,10 @@ const check = async (name, fn) => {
 };
 const header = (p, href) => p.locator('.header-nav-desktop a[href="' + href + '"]');
 const stage = (p) => p.locator("dialog.specialty-door-navigation");
+async function visit(p, route = "/") {
+  await p.goto(base + route, { waitUntil: "domcontentloaded" });
+  await expect(p.getByLabel("Current time in Pune, India")).toContainText(/\d{1,2}:\d{2}/);
+}
 let nextRecording = 0;
 async function arm(p) {
   const recording = { id: ++nextRecording, samples: [] };
@@ -69,8 +73,7 @@ const arrived = async (p, href) => {
 };
 try {
   const page = await newPage();
-  await page.goto(base, { waitUntil: "domcontentloaded" });
-  await page.waitForTimeout(700);
+  await visit(page);
   await check(
     "Header opens the QA Automation leaf and completes a camera walkthrough",
     async () => {
@@ -134,11 +137,13 @@ try {
     isMobile: true,
     hasTouch: true,
   });
-  await mobile.goto(base + "/manual-testing", { waitUntil: "domcontentloaded" });
+  await visit(mobile, "/manual-testing");
   await check("Mobile menu shuts Manual QA and centers the fifth door before entry", async () => {
     await mobile.getByRole("button", { name: "Open navigation menu" }).click();
+    const menu = mobile.getByRole("dialog", { name: "Site Navigation Menu" });
+    await expect(menu).toBeVisible();
     await arm(mobile);
-    await mobile.locator('.nav-overlay-item[href="/performance-testing"]').click();
+    await menu.getByRole("link", { name: "Performance Testing", exact: true }).click();
     await arrived(mobile, "/performance-testing");
     const t = (traces.mobile = await read(mobile));
     expect(t.some((f) => f.doors[2].open > 0.85)).toBeTruthy();
@@ -147,7 +152,7 @@ try {
     ).toBeTruthy();
   });
   const reduced = await newPage({ reducedMotion: "reduce" });
-  await reduced.goto(base + "/web-developer/", { waitUntil: "domcontentloaded" });
+  await visit(reduced, "/web-developer/");
   await check("Alias navigation respects reduced motion and records the chosen door", async () => {
     await arm(reduced);
     await header(reduced, "/manual-testing").click();
@@ -156,7 +161,7 @@ try {
     expect(t.some((f) => f.flight)).toBeFalsy();
     expect(await reduced.evaluate(() => sessionStorage.getItem("ss_last_door"))).toBe("manual");
   });
-  await page.goto(base + "/#doors");
+  await visit(page, "/#doors");
   await check(
     "The homepage walkthrough starts at the exact position of the selected arch",
     async () => {
