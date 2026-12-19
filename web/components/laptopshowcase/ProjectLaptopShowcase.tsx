@@ -1,6 +1,4 @@
-"use client";
-
-import { useId, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, ExternalLink } from "lucide-react";
 import ProjectStack from "@/web/components/ProjectStack/ProjectStack";
@@ -15,6 +13,7 @@ interface ProjectLaptopShowcaseProps {
   introduction?: string;
   /** `true` keeps a compact header for embedding in existing ProjectPreviews. */
   compact?: boolean;
+  deferStackUntilNear?: boolean;
   device?: "laptop" | "monitor";
 }
 
@@ -23,19 +22,20 @@ function ProjectScene({
   index,
   total,
   device,
+  titleId,
 }: {
   project: LaptopProject;
   index: number;
   total: number;
   device: "laptop" | "monitor";
+  titleId: string;
 }) {
-  const uid = useId().replace(/:/g, "");
 
   return (
     <article
       data-project-card
       className={`lp-scene ${index % 2 ? "lp-scene--reverse" : ""}`}
-      aria-labelledby={`lp-title-${uid}`}
+      aria-labelledby={titleId}
       style={
         {
           "--lp-accent": project.previewColor ?? "#A4552C",
@@ -55,7 +55,7 @@ function ProjectScene({
             <span className="lp-eyebrow">
               <i /> SELECTED PROJECT · {project.industry ?? "QUALITY ENGINEERING"}
             </span>
-            <h3 id={`lp-title-${uid}`}>{project.name}</h3>
+            <h3 id={titleId}>{project.name}</h3>
             <p className="lp-description">{project.summary}</p>
             {project.defectTitle && (
               <div className="lp-finding">
@@ -105,6 +105,7 @@ export default function ProjectLaptopShowcase({
   heading = "Projects in the field.",
   introduction = "Scroll through the screen to see the investigation, from the first observation through the verified outcome.",
   compact = false,
+  deferStackUntilNear = false,
   device = "monitor",
 }: ProjectLaptopShowcaseProps) {
   if (!projects.length) return null;
@@ -124,7 +125,7 @@ export default function ProjectLaptopShowcase({
           <p>{introduction}</p>
         </div>
       )}
-      <ProjectStack>
+      <ProjectStack deferUntilNear={deferStackUntilNear}>
         {projects.map((project, index) => (
           <ProjectScene
             key={project.id}
@@ -132,6 +133,7 @@ export default function ProjectLaptopShowcase({
             index={index}
             total={projects.length}
             device={device}
+            titleId={`${id}-title-${index}`}
           />
         ))}
       </ProjectStack>

@@ -106,7 +106,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--secondary, #A4552C);
+  color: var(--text-accent);
   background: rgba(164, 85, 44, 0.08);
   border: 1px solid rgba(164, 85, 44, 0.22);
   padding: 0.4rem 0.9rem;
@@ -176,7 +176,7 @@
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--secondary, #A4552C);
+  color: var(--text-accent);
   margin-bottom: 0.75rem;
 }
 
@@ -223,7 +223,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--secondary, #A4552C);
+  color: var(--text-accent);
   margin-bottom: 0.5rem;
 }
 
@@ -277,8 +277,13 @@
 .subpage-shell .text-indigo-400,
 .subpage-shell .text-cyan-300,
 .subpage-shell .text-indigo-300 {
-  color: var(--secondary, #A4552C) !important;
+  color: var(--text-accent) !important;
 }
+
+html:not(.dark-theme) .subpage-shell :is(.text-emerald-300, .text-emerald-400):not(svg) { color: #216745; }
+html:not(.dark-theme) .subpage-shell :is(.text-violet-300, .text-violet-400):not(svg) { color: #6941b0; }
+html:not(.dark-theme) .subpage-shell .text-sky-300 { color: #255c79; }
+html:not(.dark-theme) .subpage-shell .text-slate-200 { color: var(--text-primary); }
 
 .subpage-shell .text-white {
   color: var(--text-primary, #1A1818) !important;

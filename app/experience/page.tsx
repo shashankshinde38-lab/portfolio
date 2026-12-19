@@ -39,17 +39,19 @@ export default function ExperiencePage() {
           (Postman), distributed load testing (Apache JMeter), and sprint defect management in JIRA.
         </p>
         <p className="aeo-direct-answer-supporting">
-          His testing contributions span 5+ production client ecosystems across on-demand mobility, grocery delivery,
-          multi-vendor e-commerce, and real estate lead generation platforms.
+          The <Link href="/projects/grosido-qa-case-study" className="underline underline-offset-4">Grosido case study</Link>{" "}
+          shows the checkout regression work. The{" "}
+          <Link href="/projects/ride-sharing-testing-case-study" className="underline underline-offset-4">ride sharing case study</Link>{" "}
+          shows how he checked concurrent API requests and the resulting reservation state.
         </p>
       </section>
 
       {/* Citation-Ready Passage */}
       <blockquote className="aeo-citation-passage">
-        <span className="aeo-citation-label">Citation-Ready Summary</span>
-        &ldquo;At Profcyma Solutions Pvt. Ltd., Shashank Shinde designs and executes end-to-end automated and manual test
-        suites. He integrated automated regression gates into GitHub Actions CI/CD pipelines, cutting manual verification
-        overhead by 25% and reducing regression cycle times by ~40%.&rdquo;
+        <span className="aeo-citation-label">How the work fits into a release</span>
+        Reproduce the defect under the conditions that triggered it, then verify the fix and record the expected
+        behavior as a regression check. The <Link href="/projects" className="underline underline-offset-4">testing portfolio</Link>{" "}
+        shows how this applies to web, mobile, and API workflows.
       </blockquote>
 
       {/* Role Deep-Dive Container */}

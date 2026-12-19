@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowUpRight, Bug } from "lucide-react";
 import { projectPreviews } from "@/web/data/project-previews";
@@ -160,6 +158,7 @@ export default function ProjectPreviews({ layout = "laptop" }: ProjectPreviewsPr
           <ProjectLaptopShowcase
             id="featured-laptop-projects"
             compact
+            deferStackUntilNear
             projects={previews}
           />
         )}

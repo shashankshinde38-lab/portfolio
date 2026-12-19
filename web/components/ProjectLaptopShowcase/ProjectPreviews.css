@@ -29,7 +29,7 @@
   font-size: 0.7rem;
   font-weight: 750;
   letter-spacing: 0.16em;
-  color: var(--secondary, #A4552C);
+  color: var(--text-accent);
   text-transform: uppercase;
 }
 
@@ -257,7 +257,7 @@ body.dark-theme .project-defect-chip {
   font-size: 0.7rem;
   font-weight: 750;
   letter-spacing: 0.16em;
-  color: var(--secondary, #A4552C);
+  color: #db865b;
   display: block;
   margin-bottom: 8px;
 }

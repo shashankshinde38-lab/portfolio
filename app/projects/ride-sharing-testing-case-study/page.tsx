@@ -192,7 +192,7 @@ export default function RideSharingCaseStudyPage() {
               <span>capacity-invariant-assertion.js · Postman API Assertion</span>
               <span>JavaScript</span>
             </div>
-            <pre className="code-snippet-body">
+            <pre className="code-snippet-body" tabIndex={0}>
 {`// Validating seat allocation invariant under high-concurrency requests
 pm.test("Vehicle capacity invariant: confirmed passengers <= max physical seats", function () {
     const trip = pm.response.json();
@@ -200,6 +200,10 @@ pm.test("Vehicle capacity invariant: confirmed passengers <= max physical seats"
 });`}
             </pre>
           </div>
+          <p className="feature-card-desc">
+            With one seat left, submit both reservation requests and record each response. Check that one reservation succeeds, the competing request returns a conflict, and the final count stays within capacity. See the{" "}
+            <Link href="/skills/api-testing" className="underline underline-offset-4">API assertion notes</Link>.
+          </p>
         </div>
       </section>
 

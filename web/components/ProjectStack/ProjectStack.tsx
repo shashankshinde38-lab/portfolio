@@ -7,9 +7,11 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 export default function ProjectStack({
   children,
   className = "",
+  deferUntilNear = false,
 }: {
   children: ReactNode;
   className?: string;
+  deferUntilNear?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -21,6 +23,7 @@ export default function ProjectStack({
     const header = document.querySelector<HTMLElement>(".site-header");
     let frame = 0,
       disposed = false;
+    let nearby = !deferUntilNear;
     const update = () => {
       frame = 0;
       if (disposed || document.hidden) return;
@@ -48,7 +51,7 @@ export default function ProjectStack({
       });
     };
     const schedule = () => {
-      if (!frame && !disposed) frame = requestAnimationFrame(update);
+      if (nearby && !frame && !disposed) frame = requestAnimationFrame(update);
     };
     const visibility = () => {
       if (document.hidden) {
@@ -73,6 +76,11 @@ export default function ProjectStack({
     };
     const firstHeaderTop = () => (header?.getBoundingClientRect().height ?? 66) + 16;
     const observer = new ResizeObserver(schedule);
+    const proximity = deferUntilNear ? new IntersectionObserver(([entry]) => {
+      nearby = entry.isIntersecting;
+      schedule();
+    }, { rootMargin: "100% 0px" }) : undefined;
+    proximity?.observe(root);
     observer.observe(root);
     cards.forEach((card) => observer.observe(card));
     if (header) observer.observe(header);
@@ -87,13 +95,14 @@ export default function ProjectStack({
       disposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      proximity?.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       document.removeEventListener("visibilitychange", visibility);
       root.removeEventListener("focusin", revealFocusedCard);
       [motion, narrow].forEach((query) => query.removeEventListener("change", schedule));
     };
-  }, [children]);
+  }, [children, deferUntilNear]);
   return (
       <div ref={rootRef} className={`project-stack ${className}`} data-project-stack>
         {children}

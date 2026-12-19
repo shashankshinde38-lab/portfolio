@@ -55,7 +55,7 @@
 
 .hover-row-num {
   font-size: 1.15rem;
-  color: var(--secondary, #A4552C);
+  color: var(--text-accent);
   font-family: var(--font-garamond, 'EB Garamond', serif);
   font-weight: 600;
   min-width: 28px;

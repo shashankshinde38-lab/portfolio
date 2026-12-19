@@ -186,7 +186,7 @@ export default function GrosidoCaseStudyPage() {
               <span>cart-sync-assertion.java · Selenium POM Verification</span>
               <span>Java</span>
             </div>
-            <pre className="code-snippet-body">
+            <pre className="code-snippet-body" tabIndex={0}>
 {`// Validating live price delta sync between customer cart and admin catalog
 cartPage.refreshPriceCheck(itemId);
 assertThat(cartPage.getSubtotal())
@@ -194,6 +194,10 @@ assertThat(cartPage.getSubtotal())
     .isEqualTo(adminPanel.getLivePrice(itemId));`}
             </pre>
           </div>
+          <p className="feature-card-desc">
+            Keep the existing cart open while changing the price in the admin panel. Compare the amount shown before payment with the current catalog price. See the{" "}
+            <Link href="/skills/selenium-automation" className="underline underline-offset-4">Selenium framework notes</Link>.
+          </p>
         </div>
       </section>
 

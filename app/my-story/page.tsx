@@ -46,7 +46,9 @@ export default function MyStoryPage() {
             </h1>
             <p className="story-hero-lead">
               I am Shashank Shinde, a Software Test Engineer and QA Automation Specialist based in Pune, India.
-              My work sits at the intersection of developer intent, architecture stress, and authentic user protection.
+              I use reproducible defects to connect user-facing failures with the checks that help prevent them.
+              See my <Link href="/experience" className="underline underline-offset-4">QA responsibilities</Link>{" "}
+              and the <Link href="/projects" className="underline underline-offset-4">case studies behind that work</Link>.
             </p>
 
             <div className="story-hero-stats">

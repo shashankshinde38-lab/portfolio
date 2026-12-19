@@ -101,12 +101,12 @@ export default function HeroSection({
         </div>
 
         <div className="sh-hero__actions">
-          <Link href="/projects" className="sh-hero__primary">
+          <Link href="/projects" prefetch={false} className="sh-hero__primary">
             View testing portfolio
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
 
-          <Link href="/contact" onClick={() => trackEvent("contact_cta_click", { location: "hero" })}>
+          <Link href="/contact" prefetch={false} onClick={() => trackEvent("contact_cta_click", { location: "hero" })}>
             Contact Shashank
           </Link>
 
@@ -127,9 +127,9 @@ export default function HeroSection({
 
           <div className="sh-hero__notes-body">
             <p>
-              In the <Link href="/projects/grosido-qa-case-study">Grosido case study</Link>, I describe the
-              inventory and checkout regression coverage I built. The <Link href="/projects/driwe-qa-case-study">DRIWE case study</Link>{" "}
-              covers booking flows and JMeter load testing. The <Link href="/qa-lab">QA Lab</Link> shows
+              In the <Link href="/projects/grosido-qa-case-study" prefetch={false}>Grosido case study</Link>, I describe the
+              inventory and checkout regression coverage I built. The <Link href="/projects/driwe-qa-case-study" prefetch={false}>DRIWE case study</Link>{" "}
+              covers booking flows and JMeter load testing. The <Link href="/qa-lab" prefetch={false}>QA Lab</Link> shows
               how I document test results and investigate defects.
             </p>
 
@@ -150,7 +150,7 @@ export default function HeroSection({
               aria-label="Key QA disciplines"
             >
               {DISCIPLINES.map(([href, label]) => (
-                <Link key={href} href={href}>
+                <Link key={href} href={href} prefetch={false}>
                   {label}
                 </Link>
               ))}

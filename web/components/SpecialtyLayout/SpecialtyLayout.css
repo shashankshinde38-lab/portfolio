@@ -92,7 +92,7 @@
 
 .specialty-discipline-num {
   font-size: 1.5rem;
-  color: var(--secondary, #A4552C);
+  color: var(--text-accent);
   font-style: italic;
   font-weight: 500;
 }
@@ -121,7 +121,7 @@
 
 .specialty-hero-subtitle {
   font-size: clamp(1.2rem, 2.2vw, 1.6rem);
-  color: var(--secondary, #A4552C);
+  color: var(--text-accent);
   margin: 0 0 1.25rem;
   font-weight: 400;
   max-width: 780px;
@@ -229,7 +229,7 @@
 
 .spec-section-num {
   font-size: 1.25rem;
-  color: var(--secondary, #A4552C);
+  color: var(--text-accent);
   font-weight: 500;
 }
 
@@ -280,7 +280,7 @@
   font-size: 0.7rem;
   letter-spacing: 0.14em;
   font-weight: 600;
-  color: var(--secondary, #A4552C);
+  color: var(--text-accent);
   text-transform: uppercase;
 }
 
@@ -448,7 +448,7 @@ body.dark-theme .spec-code-body,
 
 .spec-badge-resolved {
   background: rgba(46, 125, 50, 0.1);
-  color: #2E7D32;
+  color: #246329;
   border: 1px solid rgba(46, 125, 50, 0.3);
   padding: 0.3rem 0.75rem;
   font-size: 0.72rem;
@@ -457,6 +457,9 @@ body.dark-theme .spec-code-body,
   text-transform: uppercase;
   border-radius: 999px;
 }
+
+html.dark-theme .spec-badge-severe { color: #f28f87; }
+html.dark-theme .spec-badge-resolved { color: #83c682; }
 
 /* Call to Action Banner */
 .spec-cta-banner {

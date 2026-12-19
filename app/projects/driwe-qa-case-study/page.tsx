@@ -194,13 +194,17 @@ export default function DriweCaseStudyPage() {
               <span>pricing-assertion.js · Concurrency Validation</span>
               <span>JavaScript</span>
             </div>
-            <pre className="code-snippet-body">
+            <pre className="code-snippet-body" tabIndex={0}>
 {`// Assertion validating non-negative fare boundary under concurrency
 expect(response.body.finalFare).toBeGreaterThanOrEqual(0.00);
 expect(dbRiderWallet.isNegative()).toBe(false);
 expect(response.status).toBe(200);`}
             </pre>
           </div>
+          <p className="feature-card-desc">
+            Start with the fare before the promotion, then repeat the pricing update and coupon action together. Check the final fare and the wallet outcome independently. See the{" "}
+            <Link href="/skills/performance-testing" className="underline underline-offset-4">JMeter workload notes</Link>.
+          </p>
         </div>
       </section>
 

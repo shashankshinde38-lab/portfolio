@@ -6,14 +6,13 @@ import SiteHeader from "@/web/components/SiteHeader/SiteHeader";
 import HeroSection from "@/web/sections/Hero/HeroSection";
 import QADoorsFrame from "@/web/components/QADoorsFrame/QADoorsFrame";
 import ExperienceTimeline from "@/web/components/ExperienceTimeline/ExperienceTimeline";
-import ProjectPreviews from "@/web/components/ProjectLaptopShowcase/ProjectPreviews";
 import SiteFooter from "@/web/components/SiteFooter/SiteFooter";
 
 const AbilityCard3D = dynamic(() => import("@/web/components/AbilityCard3D/AbilityCard3D"));
 const IntroLoader = dynamic(() => import("@/web/components/IntroLoader/IntroLoader"));
 const MultiStepContactOverlay = dynamic(() => import("@/web/components/MultiStepContact/MultiStepContactOverlay"));
 
-export default function HomePageContent({ faq }: { faq: ReactNode }) {
+export default function HomePageContent({ projects, faq }: { projects: ReactNode; faq: ReactNode }) {
   const [isIntroOpen, setIsIntroOpen] = useState(false);
   const [isCardOpen, setIsCardOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -33,7 +32,7 @@ export default function HomePageContent({ faq }: { faq: ReactNode }) {
         <HeroSection onOpenCard={openCard} onOpenIntro={() => setIsIntroOpen(true)} />
         <QADoorsFrame id="doors" />
         <ExperienceTimeline />
-        <ProjectPreviews />
+        {projects}
         {faq}
       </main>
 

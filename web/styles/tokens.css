@@ -38,9 +38,9 @@
   --error: #b3261e;
   --text-primary: #1a1818;
   --text-secondary: #5a5450;
-  --text-muted: #7a7470;
+  --text-muted: #69625e;
   --text-inverse: #f6f3f0;
-  --text-accent: #a4552c;
+  --text-accent: #884523;
   --qa-pass: #2d8a4e;
   --qa-fail: #b3261e;
   --qa-warn: #c97a1e;
@@ -81,7 +81,8 @@ body.dark-theme {
   --primary: #ede8e4;
   --text-primary: #ede8e4;
   --text-secondary: #b5aca8;
-  --text-muted: #8f8783;
+  --text-muted: #a49b96;
+  --text-accent: #db865b;
   --text-inverse: #141211;
   --surface: #141211;
   --surface-alt: #1c1917;
