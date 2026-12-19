@@ -20,7 +20,7 @@ The live technical baseline passed across all 24 indexable routes. Google report
 - Target the name and professional role on the homepage, broad QA portfolio queries on /projects, freelance and hiring intents on /contact, technique and tool queries on the discipline and skill pages, and specific defect or workflow queries on the case studies. The evidence-led cluster analysis and historical search observations remain in [Keyword strategy](KEYWORD_STRATEGY.md).
 - The current r?sum? supports the Playwright, Selenium, Postman, JMeter, regression, CI/CD, and Pune themes used in the mapping. Appium and REST Assured are described in the existing public skills and case-study material. The current evidence does not establish Cypress as a target skill.
 - The existing case studies, visible answers, named authorship, and verified public profile URLs support answer extraction and professional identity. They do not establish AI citations, featured snippets or FAQ rich-result eligibility. The crawler policy and repeatable checks are in [AI search optimization](AI_SEARCH_OPTIMIZATION.md).
-- Add public pages to the shared registry in web/seo/site.ts and call pageMetadata from their route. Existing fixed routes can derive social cards and applicable case-study markup from their entry. For a future content-backed dynamic route, derive generateMetadata, static params, sitemap inclusion and the invalid-slug check from one content source. Add an RSS feed when there is a real article collection.
+- Add public pages to the shared registry in web/seo/site.ts and call pageMetadata from their route. Match new project records to their case-study routes on the project index. The build checks that the list includes every sitemap case study. Existing fixed routes can derive social cards and applicable case-study markup from their entry. For a future content-backed dynamic route, derive generateMetadata, static params, sitemap inclusion and the invalid-slug check from one content source. Add an RSS feed when there is a real article collection.
 - Review Search Console weekly, compare clicks and impressions by canonical landing page, and inspect /projects and /contact as priorities. In finalized page rows from 20 November to 16 December, Google reported 66 impressions and two clicks across 12 returned pages. This is the returned page sample. Bing and platform dashboards remain separate measurements.
 - Preserve existing search crawler and training preferences. Keep restricted routes authenticated. Set PORTFOLIO_NOINDEX=1 at build time on non-Vercel staging. Use Vercel deployment protection where required for access control. BING_SITE_VERIFICATION accepts the public content value from Bing Webmaster Tools, and NEXT_PUBLIC_GA_MEASUREMENT_ID accepts the portfolio GA4 web stream ID. See [SEO monitoring and account setup](SEO_MONITORING.md).
 - Release checklist covers clean build, lint, types, generated HTML assertions, live crawl, social assets and redirects, and browser navigation, contact and résumé checks. Refresh the report or rerun the GitHub search-quality workflow after route changes. [Deployment checklist](DEPLOYMENT_CHECKLIST.md)
@@ -65,3 +65,32 @@ Values come from the generated production-mode HTML. Search Console observations
 | [/legal](https://shashankshindeportfolio.vercel.app/legal) | Portfolio privacy and open-source credits | Privacy and Open Source Credits \| Shashank Shinde | Read the privacy notice, analytics preferences, and open source software and typeface credits for the Shashank Shinde Portfolio. | [/legal](https://shashankshindeportfolio.vercel.app/legal) | Indexed | WebPage | website ? default |
 
 The default image is /images/portfolio-social.jpg. The ability card at /work is intentionally excluded and declares noindex. An unknown path returned 404. Admin and API routes remain outside the public sitemap.
+
+## Release verification
+
+Vercel reported a successful deployment for 6bd5241. The live crawl passed 24 sitemap pages and 29 additional URLs. Separate probes validated 12 one-hop redirects across both hosts, six 1200 ? 630 social images, the favicon set, successful anonymous access denial on protected endpoints, and the new ItemList in production HTML when requested with a Googlebot user agent. The favicon and asset checks recovered after an initial connection timeout.
+
+The optimized build and its TypeScript phase passed. ESLint, built HTML validation, 17 security and WhatsApp checks, and both favicon tests passed. The production-mode browser suite passed 15 journeys, six form review configurations, and a specialty page smoke test that opened both deferred dialogs and confirmed draft retention. Contact tests intercepted submissions and did not use a live notification provider. The 320px axe sweep covered all 24 sitemap pages, /work and a 404. The code-access, 404 accessible-name and in-text link findings cleared. Contrast findings remained on 21 sampled routes under the existing palette.
+
+The production, preview and explicit staging header rules were exercised at configuration level. Google indexed-state rich-result checks returned PASS for 14 pages with existing breadcrumb or profile markup. This is separate from the new project list's generated HTML assertions. Google?s authenticated live test and Bing ownership verification remain manual account actions. Non-production environments can also use hosting access controls.
+
+Production npm audit returned zero known advisories after the compatible lockfile update. The review used the existing site authentication and privacy controls. Scripts and environment values for production are documented in [SEO monitoring](SEO_MONITORING.md).
+
+## Changed files
+
+- Metadata and environment rules are in web/seo/site.ts, app/layout.tsx, next.config.mjs and .env.example.
+- Project-list structured data is in app/projects/page.tsx. The route registry still drives the existing sitemap in app/sitemap.ts.
+- Accessibility updates are in app/about/page.tsx, app/not-found.tsx and the automation, manual, API, mobile and performance testing pages. The shared on-demand modal logic is in web/components/SpecialtyLayout/SpecialtyLayout.tsx.
+- Crawl and build regressions are covered in scripts/crawl_routes.mjs and scripts/verify_built_html.js. The dependency audit fix is restricted to package-lock.json.
+
+## Before and after Lighthouse
+
+These are live lab snapshots from Lighthouse 13.8.0 on Microsoft Edge using standard mobile settings and the desktop preset. The specialty recheck had no console errors. Its first after-release run scored 93 for performance and recorded a connection reset on a JavaScript request that later returned HTTP 200.
+
+| Page and preset | Performance | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Automation testing ? mobile | 61 ? 98 | 97 ? 97 | 100 ? 100 | 100 ? 100 | 2.47 ? 1.41 s | 3.21 ? 2.06 s | 2046 ? 100 ms | 0.000 ? 0.000 |
+| Homepage ? mobile | 77 ? 75 | 100 ? 100 | 100 ? 100 | 100 ? 100 | 2.27 ? 2.73 s | 2.27 ? 2.73 s | 750 ? 462 ms | 0.000 ? 0.000 |
+| Homepage ? desktop | 100 ? 90 | 100 ? 100 | 100 ? 100 | 100 ? 100 | 0.45 ? 0.38 s | 0.45 ? 0.38 s | 0 ? 0 ms | 0.001 ? 0.001 |
+
+The automation page transferred about 345 KB of JavaScript before the change and 200 KB in the clean recheck. Its test results support deferring the two dialogs. The homepage stayed below the 95 performance target in the after runs, and its mobile LCP exceeded 2.5 seconds in that sample. Public CrUX origin queries returned HTTP 404, leaving field LCP, INP and CLS unverified. Lab TBT is reported independently of INP.
