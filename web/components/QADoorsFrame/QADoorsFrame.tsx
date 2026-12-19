@@ -190,8 +190,7 @@ function doorwayCamera(frame: HTMLElement, opening: HTMLElement, door: HTMLEleme
     Math.max(window.innerWidth / gapWidth, window.innerHeight / openingRect.height) * 1.15,
   );
 
-  const origin = `${cx - frameRect.left}px ${cy - frameRect.top}px`;
-  return { frameRect, tx, ty, scaleEnd, origin };
+  return { frameRect, tx, ty, scaleEnd, cx, cy };
 }
 
 interface QADoorsFrameProps {
@@ -391,7 +390,7 @@ export default function QADoorsFrame({ id = "doors", journey, onNavigate }: QADo
         return;
       }
 
-      const { frameRect, tx, ty, scaleEnd, origin } = doorwayCamera(frame, opening, door);
+      const { frameRect, tx, ty, scaleEnd, cx, cy } = doorwayCamera(frame, opening, door);
 
       // Render a noninteractive copy above the entire site. Unlike an iframe or
       // a transformed descendant, this cannot be clipped by the page shell.
@@ -406,9 +405,9 @@ export default function QADoorsFrame({ id = "doors", journey, onNavigate }: QADo
         left: `${frameRect.left}px`,
         width: `${frameRect.width}px`,
         height: `${frameRect.height}px`,
-        transformOrigin: origin,
         willChange: "transform",
       });
+      const clonedOpening = clone.querySelectorAll<HTMLElement>(".opening")[i];
       const originalViewport = frame.querySelector<HTMLElement>(".doors__viewport");
       const clonedViewport = clone.querySelector<HTMLElement>(".doors__viewport");
       const originalWall = frame.querySelector<HTMLElement>(".doors");
@@ -430,6 +429,18 @@ export default function QADoorsFrame({ id = "doors", journey, onNavigate }: QADo
         clonedViewport.style.scrollSnapType = "none";
         clonedViewport.scrollLeft = originalViewport.scrollLeft;
       }
+      let left = frameRect.left;
+      let top = frameRect.top;
+      if (clonedOpening) {
+        // Align the handoff after the copy is laid out outside the original frame.
+        const source = opening.getBoundingClientRect();
+        const copy = clonedOpening.getBoundingClientRect();
+        left += source.left - copy.left;
+        top += source.top - copy.top;
+        clone.style.left = `${left}px`;
+        clone.style.top = `${top}px`;
+      }
+      clone.style.transformOrigin = `${cx - left}px ${cy - top}px`;
       frame.style.visibility = "hidden";
       setThrough(true);
 
@@ -536,8 +547,8 @@ export default function QADoorsFrame({ id = "doors", journey, onNavigate }: QADo
       const leaf = doorRefs.current[sourceDoor];
       springRefs.current[sourceDoor]?.set(1, true);
       if (opening && leaf) {
-        const { tx, ty, scaleEnd, origin } = doorwayCamera(frame, opening, leaf);
-        frame.style.transformOrigin = origin;
+        const { tx, ty, scaleEnd, frameRect, cx, cy } = doorwayCamera(frame, opening, leaf);
+        frame.style.transformOrigin = `${cx - frameRect.left}px ${cy - frameRect.top}px`;
         camera = frame.animate(
           [
             {

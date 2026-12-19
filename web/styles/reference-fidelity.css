@@ -752,7 +752,7 @@ html .lp-result small {
   max-width: 260px;
 }
 html .lp-device-backglow {
-  background: none;
+  display: none;
 }
 html .lp-device {
   transform: perspective(1400px) rotateY(-5deg) rotateX(2deg);
@@ -2039,6 +2039,9 @@ html .projects-preview-section {
   border-end-end-radius: var(--section-curve);
 }
 @media (min-width: 900px) {
+  html .portfolio-door-wall:not(.qa-doors-flight) > .doors {
+    overflow: clip;
+  }
   html .portfolio-door-wall .doors__pin {
     max-width: min(calc(100% - 22px), 1200px);
   }
