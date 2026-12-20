@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import { brandImagePath, siteName } from "@/web/seo/site";
+import { brandImagePath, siteName } from "@/web/seo/identity";
 import { canonicalPortfolioPath } from "@/web/utils/routes";
 import { usePathname, useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";

@@ -8,7 +8,9 @@ import SiteHeader from "@/web/components/SiteHeader/SiteHeader";
 import SiteFooter from "@/web/components/SiteFooter/SiteFooter";
 import SpecialtyProjectShowcase from "./SpecialtyProjectShowcase";
 import JsonLd from "@/web/seo/JsonLd";
-import { breadcrumbStructuredData, siteUrl, type PortfolioPath } from "@/web/seo/site";
+import { breadcrumbStructuredData } from "@/web/seo/breadcrumbs";
+import { siteUrl } from "@/web/seo/identity";
+import type { PortfolioPath } from "@/web/seo/site";
 import "./SpecialtyLayout.css";
 
 const AbilityCard3D = dynamic(() => import("@/web/components/AbilityCard3D/AbilityCard3D"));

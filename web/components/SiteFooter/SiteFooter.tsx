@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { siteName } from "@/web/seo/site";
+import { siteName } from "@/web/seo/identity";
 import { ArrowUp, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import "./SiteFooter.css";
 

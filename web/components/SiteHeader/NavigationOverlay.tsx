@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { siteName } from "@/web/seo/site";
+import { siteName } from "@/web/seo/identity";
 import { canonicalPortfolioPath } from "@/web/utils/routes";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Github, Linkedin, Mail, X, Sparkles } from "lucide-react";

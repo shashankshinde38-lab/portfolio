@@ -1,14 +1,10 @@
 import { fieldNotes, notePath } from "./fieldNotes";
 import type { Metadata } from "next";
 
-export const siteName = "Shashank Shinde Portfolio";
-export const authorName = "Shashank Shinde";
-export const siteLanguage = "en-IN";
-export const siteTitleTemplate = `%s | ${authorName}`;
-export const siteOrigin = "https://shashankshindeportfolio.vercel.app";
-export const siteUrl = `${siteOrigin}/`;
-export const brandImagePath = "/favicon-32x32.png";
-export const faviconPath = "/android-chrome-192x192.png";
+import { siteName, authorName, siteLanguage, siteTitleTemplate, siteOrigin, siteUrl } from "./identity";
+export { siteName, authorName, siteLanguage, siteTitleTemplate, siteOrigin, siteUrl, brandImagePath, faviconPath } from "./identity";
+export { breadcrumbStructuredData } from "./breadcrumbs";
+
 const portfolioSocialImagePath = "/images/portfolio-social.jpg";
 
 type PageDetails = {
@@ -262,19 +258,3 @@ export function pageStructuredData(path: PortfolioPath, type: "WebPage" | "Colle
     inLanguage: siteLanguage,
   };
 }
-
-export function breadcrumbStructuredData(pageUrl: string, breadcrumbs: { label: string; href?: string }[]) {
-  const trail = breadcrumbs.filter((crumb) => !crumb.href?.includes("#"));
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "@id": `${pageUrl}#breadcrumbs`,
-    itemListElement: trail.map((crumb, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: crumb.label,
-      item: index === trail.length - 1 ? pageUrl : new URL(crumb.href ?? "/", siteUrl).href,
-    })),
-  };
-}
-

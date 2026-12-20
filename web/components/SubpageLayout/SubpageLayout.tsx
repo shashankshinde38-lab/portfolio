@@ -15,7 +15,7 @@ import {
 import SiteHeader from "@/web/components/SiteHeader/SiteHeader";
 import SiteFooter from "@/web/components/SiteFooter/SiteFooter";
 import JsonLd from "@/web/seo/JsonLd";
-import { breadcrumbStructuredData } from "@/web/seo/site";
+import { breadcrumbStructuredData } from "@/web/seo/breadcrumbs";
 import "./SubpageLayout.css";
 
 const MultiStepContactOverlay = dynamic(() => import("@/web/components/MultiStepContact/MultiStepContactOverlay"));
