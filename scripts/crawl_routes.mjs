@@ -170,6 +170,16 @@ try {
   await checkEndpoint("/files/Shashank_Shinde_Resume.pdf", 200, (res) => res.headers.get("content-type")?.startsWith("application/pdf"));
   await checkEndpoint("/work", 200, async (res) => /name="robots" content="noindex/.test(await res.text()));
   await checkEndpoint("/missing-portfolio-page-seo-check", 404);
+  if (report.pages.some((page) => page.path.startsWith("/field-notes/"))) {
+    await checkEndpoint("/field-notes/feed.xml", 200, async (res) => {
+      const feed = await res.text();
+      const articles = report.pages.filter((page) => page.path.startsWith("/field-notes/"));
+      return res.headers.get("content-type")?.includes("application/rss+xml") &&
+        articles.every((page) => page.graphTypes.includes("Article") &&
+          feed.includes(`<guid>${page.canonical}</guid>`));
+    });
+    await checkEndpoint("/field-notes/nonexistent-article", 404);
+  }
 
   for (const path of [...sameOriginAssets, ...sameOriginLinks]) {
     if (sitemapPaths.has(path) || report.endpoints.some((endpoint) => endpoint.path === path)) continue;

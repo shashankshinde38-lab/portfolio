@@ -1,3 +1,4 @@
+import { fieldNotes, notePath } from "./fieldNotes";
 import type { Metadata } from "next";
 
 export const siteName = "Shashank Shinde Portfolio";
@@ -117,6 +118,8 @@ export const pages = {
     description: "See how Shashank Shinde tested Android lead forms, CRM updates, and duplicate SMS notifications on the Urban Build platform under slow networks.",
     projectImage: "urbanbuild",
   },
+  [notePath("checkout-price-discount-regression")]: fieldNotes["checkout-price-discount-regression"],
+  [notePath("concurrent-api-seat-reservation")]: fieldNotes["concurrent-api-seat-reservation"],
   "/legal": {
     title: "Privacy and Open Source Credits",
     description: "Read the privacy notice, analytics preferences, and open source software and typeface credits for the Shashank Shinde Portfolio.",

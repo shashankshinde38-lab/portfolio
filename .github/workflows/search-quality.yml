@@ -63,11 +63,18 @@ jobs:
       - run: node --test tests/favicon-branding.test.mjs
       - name: Check mobile Lighthouse regression budgets
         run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          "$CHROME_PATH" --version
+          failures=0
           for run in 1 2 3; do
             npm exec --yes --package=lighthouse@13.8.0 -- lighthouse "$SEO_TEST_ORIGIN/" \
               --quiet --chrome-flags="--headless --no-sandbox" \
-              --only-categories=performance,accessibility,seo --output=json --output-path="lighthouse-$run.json"
+              --only-categories=performance,accessibility,seo --output=json --output-path="lighthouse-$run.json" || failures=1
           done
+          if [ "$failures" -ne 0 ]; then
+            echo "::error::A Lighthouse navigation failed. Inspect all available JSON reports before changing budgets."
+            exit 1
+          fi
           node --input-type=module <<'JS'
           import { readFileSync } from 'node:fs';
           const reports = [1, 2, 3].map(run => JSON.parse(readFileSync(`lighthouse-${run}.json`, 'utf8')));
@@ -83,3 +90,10 @@ jobs:
           console.log('LCP (ms)', 'samples:', lcpSamples, 'median:', lcp);
           if (!lcpSamples.every(Number.isFinite) || lcp > 2500) process.exitCode = 1;
           JS
+      - name: Retain Lighthouse evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-lighthouse
+          path: lighthouse-*.json
+          if-no-files-found: ignore

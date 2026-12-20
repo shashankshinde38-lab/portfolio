@@ -1,3 +1,4 @@
+import { fieldNotes, notePath, noteSlugs } from "@/web/seo/fieldNotes";
 import { pageMetadata, pageStructuredData, siteOrigin, type CaseStudyPath } from "@/web/seo/site";
 import JsonLd from "@/web/seo/JsonLd";
 import Link from "next/link";
@@ -76,6 +77,12 @@ export default function ProjectsIndexPage() {
         </p>
       </section>
 
+      <section className="space-y-3" aria-labelledby="field-notes-heading">
+        <h2 id="field-notes-heading">Field Notes</h2>
+        <p>Reproduce two QA scenarios using fictional fixtures.</p>
+        <ul>{noteSlugs.map(slug => <li key={slug}><a className="underline" href={notePath(slug)}>{fieldNotes[slug].title}</a></li>)}</ul>
+        <a className="underline" href="/field-notes/feed.xml">Field Notes RSS feed</a>
+      </section>
       {/* Projects Showcase List */}
       <section className="content-section">
         <h2 className="content-section-title">
